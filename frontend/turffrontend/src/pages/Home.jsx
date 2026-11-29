@@ -3,6 +3,7 @@ import MemberGreeting from "../components/home/MemberGreeting";
 import ActiveSessionBanner from "../components/home/ActiveSessionBanner";
 import HeroBooking from "../components/home/HeroBooking";
 import CuratedArenas from "../components/home/CuratedArenas";
+import PromoCarousel from "../components/home/PromoCarousel";
 import LivePitchRadar from "../components/home/LivePitchRadar";
 import MatchFinder from "../components/home/MatchFinder";
 import LastPlayedBar from "../components/home/LastPlayedBar";
@@ -27,6 +28,7 @@ function HomePage() {
             <MemberGreeting name="Alex" />
             <ActiveSessionBanner session={DEMO_SESSION} />
             <HeroBooking />
+            <PromoCarousel />
             <CuratedArenas />
             <LivePitchRadar />
             <MatchFinder />

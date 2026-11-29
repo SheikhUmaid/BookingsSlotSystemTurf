@@ -29,6 +29,7 @@ import {
   Receipt,
   ClipboardList,
   Wrench,
+  Megaphone,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -69,6 +70,7 @@ const nav: NavItem[] = [
   { to: "/maintenance", label: "Maintenance", icon: Wrench, area: "maintenance", group: "Operations" },
   { to: "/customers", label: "Customers", icon: Contact, area: "customers", group: "Customers" },
   { to: "/coupons", label: "Coupons", icon: Ticket, area: "coupons", features: ["coupons"], group: "Customers" },
+  { to: "/promotions", label: "Promotions", icon: Megaphone, area: "promotions", group: "Customers" },
   { to: "/daily-report", label: "Daily Report", icon: ClipboardList, area: "reports", group: "Money" },
   { to: "/payments", label: "Payments", icon: Wallet, area: "payments", group: "Money" },
   { to: "/expenses", label: "Expenses", icon: Receipt, area: "expenses", group: "Money" },

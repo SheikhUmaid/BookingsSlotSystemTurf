@@ -6,8 +6,10 @@ export default function CouponCode({
     onRemove,
     appliedCoupon = null,
     loading = false,
+    initialCode = "",
 }) {
-    const [code, setCode] = useState("");
+    // Pre-filled when the customer arrives from a promotion banner (/book?coupon=CODE).
+    const [code, setCode] = useState(initialCode);
     const [error, setError] = useState("");
 
     async function handleApply(e) {

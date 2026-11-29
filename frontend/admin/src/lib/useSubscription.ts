@@ -35,6 +35,7 @@ export type StaffArea =
   | "services"
   | "pitches"
   | "coupons"
+  | "promotions"
   | "reports"
   | "customers"
   | "payments"

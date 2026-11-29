@@ -14,6 +14,7 @@ export const STAFF_AREAS = [
     "services",
     "pitches",
     "coupons",
+    "promotions",
     "reports",
     "customers",
     "payments",

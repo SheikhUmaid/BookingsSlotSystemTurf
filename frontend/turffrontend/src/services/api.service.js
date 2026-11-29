@@ -68,6 +68,11 @@ export const fetchVenue = () => {
   return authAPI.get("/venue");
 };
 
+// Offers / announcements / events the venue admin published for the home screen.
+export const fetchPromotions = () => {
+  return authAPI.get("/promotions");
+};
+
 export const fetchPitches = () => {
   return authAPI.get("/pitches/");
 };

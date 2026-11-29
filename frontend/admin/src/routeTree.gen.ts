@@ -21,6 +21,7 @@ import { Route as MaintenanceRouteImport } from './routes/maintenance'
 import { Route as PaymentsRouteImport } from './routes/payments'
 import { Route as PitchesRouteImport } from './routes/pitches'
 import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as PromotionsRouteImport } from './routes/promotions'
 import { Route as RecurringRouteImport } from './routes/recurring'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as ServicesRouteImport } from './routes/services'
@@ -88,6 +89,11 @@ const PricingRoute = PricingRouteImport.update({
   path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PromotionsRoute = PromotionsRouteImport.update({
+  id: '/promotions',
+  path: '/promotions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecurringRoute = RecurringRouteImport.update({
   id: '/recurring',
   path: '/recurring',
@@ -132,6 +138,7 @@ export interface FileRoutesByFullPath {
   '/payments': typeof PaymentsRoute
   '/pitches': typeof PitchesRoute
   '/pricing': typeof PricingRoute
+  '/promotions': typeof PromotionsRoute
   '/recurring': typeof RecurringRoute
   '/reports': typeof ReportsRoute
   '/services': typeof ServicesRoute
@@ -152,6 +159,7 @@ export interface FileRoutesByTo {
   '/payments': typeof PaymentsRoute
   '/pitches': typeof PitchesRoute
   '/pricing': typeof PricingRoute
+  '/promotions': typeof PromotionsRoute
   '/recurring': typeof RecurringRoute
   '/reports': typeof ReportsRoute
   '/services': typeof ServicesRoute
@@ -173,6 +181,7 @@ export interface FileRoutesById {
   '/payments': typeof PaymentsRoute
   '/pitches': typeof PitchesRoute
   '/pricing': typeof PricingRoute
+  '/promotions': typeof PromotionsRoute
   '/recurring': typeof RecurringRoute
   '/reports': typeof ReportsRoute
   '/services': typeof ServicesRoute
@@ -195,6 +204,7 @@ export interface FileRouteTypes {
     | '/payments'
     | '/pitches'
     | '/pricing'
+    | '/promotions'
     | '/recurring'
     | '/reports'
     | '/services'
@@ -215,6 +225,7 @@ export interface FileRouteTypes {
     | '/payments'
     | '/pitches'
     | '/pricing'
+    | '/promotions'
     | '/recurring'
     | '/reports'
     | '/services'
@@ -235,6 +246,7 @@ export interface FileRouteTypes {
     | '/payments'
     | '/pitches'
     | '/pricing'
+    | '/promotions'
     | '/recurring'
     | '/reports'
     | '/services'
@@ -256,6 +268,7 @@ export interface RootRouteChildren {
   PaymentsRoute: typeof PaymentsRoute
   PitchesRoute: typeof PitchesRoute
   PricingRoute: typeof PricingRoute
+  PromotionsRoute: typeof PromotionsRoute
   RecurringRoute: typeof RecurringRoute
   ReportsRoute: typeof ReportsRoute
   ServicesRoute: typeof ServicesRoute
@@ -350,6 +363,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/promotions': {
+      id: '/promotions'
+      path: '/promotions'
+      fullPath: '/promotions'
+      preLoaderRoute: typeof PromotionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/recurring': {
       id: '/recurring'
       path: '/recurring'
@@ -408,6 +428,7 @@ const rootRouteChildren: RootRouteChildren = {
   PaymentsRoute: PaymentsRoute,
   PitchesRoute: PitchesRoute,
   PricingRoute: PricingRoute,
+  PromotionsRoute: PromotionsRoute,
   RecurringRoute: RecurringRoute,
   ReportsRoute: ReportsRoute,
   ServicesRoute: ServicesRoute,

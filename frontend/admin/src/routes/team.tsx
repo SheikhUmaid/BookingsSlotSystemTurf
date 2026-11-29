@@ -59,6 +59,7 @@ const AREA_LABELS: Record<string, string> = {
   services: "Services",
   pitches: "Pitches",
   coupons: "Coupons",
+  promotions: "Promotions & banners",
   reports: "Reports & daily report",
   customers: "Customers",
   payments: "Payments",

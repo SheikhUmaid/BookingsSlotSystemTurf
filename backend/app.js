@@ -27,6 +27,8 @@ import adminExpensesRouter from "./routes/admin/expenses.router.js";
 import adminMaintenanceRouter from "./routes/admin/maintenance.router.js";
 import { getDailyReport } from "./controllers/admin/daily_report.controller.js";
 import venueRouter from "./routes/venue.router.js";
+import promotionsRouter from "./routes/promotions.router.js";
+import adminPromotionsRouter from "./routes/admin/promotions.router.js";
 import authMiddleware from "./middlewares/auth.middleware.js";
 import adminMiddleware from "./middlewares/admin.middleware.js";
 import subscriptionGuard from "./middlewares/subscription.middleware.js";
@@ -82,6 +84,8 @@ app.use("/api/payments", paymentsRouter);
 // Expense receipts are sent as base64 JSON (max 2 MB file) — larger body limit on that route only.
 // body-parser skips requests that were already parsed, so the global parser below leaves these alone.
 app.use("/api/admin/expenses", express.json({ limit: "3mb" }));
+// Promotion banners can carry a compressed image (max ~1 MB).
+app.use("/api/admin/promotions", express.json({ limit: "2mb" }));
 
 //configure express to parse JSON
 app.use(express.json());
@@ -100,6 +104,7 @@ app.use("/api/coupons", couponsRouter);
 app.use("/api/profile/", profileRouter);
 app.use("/api/licence", licenceRouter);
 app.use("/api/venue", venueRouter);
+app.use("/api/promotions", promotionsRouter);
 
 // Admin routes — auth required. Admins can access everything; staff accounts
 // (plan feature "staffManagement") only the areas they are permitted.
@@ -125,6 +130,7 @@ app.use("/api/admin/payments", authMiddleware, allowStaff("payments"), adminPaym
 app.use("/api/admin/recurring", authMiddleware, allowStaff("recurring"), adminRecurringRouter);
 app.use("/api/admin/expenses", authMiddleware, allowStaff("expenses"), adminExpensesRouter);
 app.use("/api/admin/maintenance", authMiddleware, allowStaff("maintenance", { readAll: true }), adminMaintenanceRouter);
+app.use("/api/admin/promotions", authMiddleware, allowStaff("promotions"), adminPromotionsRouter);
 app.get("/api/admin/daily-report", authMiddleware, allowStaff("reports"), getDailyReport);
 app.use("/api/admin/settings", authMiddleware, adminMiddleware, adminSettingsRouter);
 app.use("/api/admin/team", authMiddleware, adminMiddleware, adminTeamRouter);

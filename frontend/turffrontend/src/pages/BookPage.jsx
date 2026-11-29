@@ -11,6 +11,7 @@ import { usePitches } from "../hooks/usePitches";
 import { useLicence } from "../hooks/useLicence";
 import { useVenue } from "../hooks/useVenue";
 import { useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import LoginModal from "../components/shared/LoginModal";
 import toast from "react-hot-toast"
 import { isLoggedIn } from "../services/auth.service";
@@ -48,6 +49,9 @@ export default function BookPage() {
     const { hasFeature, bookingOpen, paymentsOpen } = useLicence();
     const { venueName } = useVenue();
     const couponsEnabled = hasFeature("coupons");
+    // Coupon carried over from a home-screen promotion banner.
+    const [searchParams] = useSearchParams();
+    const promoCoupon = (searchParams.get("coupon") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20);
     // Booking needs the venue to be accepting bookings AND online payments (checkout is Razorpay).
     const unavailableReason = !bookingOpen
         ? "Online booking is currently unavailable for this venue. Please contact the venue to book."
@@ -275,6 +279,7 @@ export default function BookPage() {
                 <CouponCode
                     appliedCoupon={appliedCoupon}
                     loading={couponLoading}
+                    initialCode={promoCoupon}
                     onApply={applyCouponCode}
                     onRemove={async () => {
                         setAppliedCoupon(null);
