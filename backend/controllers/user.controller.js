@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import { getLicence } from "../services/licence.service.js";
 import { featureDeniedBody } from "../middlewares/licence.middleware.js";
+import {sendOtp} from "../utils/otp.js";
 
 const adminLogin = async (req, res) => {
     try {
@@ -89,6 +90,14 @@ const sendOTP = async (req, res) => {
         const otp = Math.floor(100000 + Math.random() * 900000).toString();
         const token = jwt.sign({ id: user._id, otp }, process.env.JWT_SECRET, { expiresIn: '5m' });
         console.log(`OTP for ${phone}: ${otp}`); // For testing purposes, log the OTP to the console
+       
+        try {
+            await sendOtp(phone, otp, { channel: "sms", timeout: 10 });
+        }catch (error) {
+            console.error("Error sending OTP:", error);
+            return res.status(500).json({ message: "Failed to send OTP", error: error.message });
+        }
+
 
         // Here you would send the OTP to the user's phone number using an SMS service
 
