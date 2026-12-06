@@ -62,7 +62,8 @@ app.use(
                 origin.startsWith("http://localhost:") ||
                 origin.startsWith("http://127.0.0.1:") ||
                 origin.startsWith("http://10.168.78.5:") ||
-                origin.startsWith("https://9jv5v14k-5000.inc1.devtunnels.ms")
+                origin.startsWith("https://9jv5v14k-5000.inc1.devtunnels.ms") ||
+                origin.startsWith("https://admin-yourturf.turfos.in")
             ) {
                 return callback(null, true);
             }
