@@ -1,6 +1,9 @@
 
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { getUser, patchUser } from "../../services/api.service"
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function BasicInfoCard({
   // profile = {
@@ -14,35 +17,41 @@ export default function BasicInfoCard({
   const [activeField, setActiveField] = useState(null);
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
 
 
-  async function fetchUser() {
-    try {
-      const response = await getUser();
-      setDetails(response.data)
-    } catch (error) {
-
-    } finally {
-      setIsLoading(false)
-    }
-  }
   useEffect(() => {
-    fetchUser();
-
+    let cancelled = false;
+    getUser()
+      .then((response) => {
+        if (!cancelled) setDetails(response.data);
+      })
+      .catch(() => {
+        if (!cancelled) toast.error("Couldn't load your profile");
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [])
 
   const fields = [
     { key: "name", label: "Full Name" },
     { key: "email", label: "Email Address" },
-    { key: "phone", label: "Phone Number" },
+    // Phone is the verified sign-in number (OTP), so it can't be changed here.
+    { key: "phone", label: "Phone Number", readOnly: true },
   ];
 
   function openEdit(field) {
     setActiveField(field);
-    setInputValue(details[field.key]);
+    // New OTP accounts have no name/email yet: start from "" so the input stays usable.
+    setInputValue(details?.[field.key] ?? "");
   }
 
   function closeEdit() {
+    if (isSaving) return;
     setActiveField(null);
     setInputValue("");
   }
@@ -50,18 +59,33 @@ export default function BasicInfoCard({
   async function saveEdit() {
     const value = inputValue.trim();
 
-    if (!activeField || !value) return;
+    if (!activeField || !value || isSaving) return;
 
-    const updatedDetails = {
-      ...details,
-      [activeField.key]: value,
-    };
+    if (activeField.key === "email" && !EMAIL_RE.test(value)) {
+      toast.error("Enter a valid email address");
+      return;
+    }
 
-    setDetails(updatedDetails);
-    console.log(updatedDetails);
-    await patchUser(updatedDetails);
-    onSave?.(updatedDetails);
-    closeEdit();
+    if (value === details?.[activeField.key]) {
+      closeEdit();
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      // Send only the field being changed.
+      await patchUser({ [activeField.key]: value });
+      const updatedDetails = { ...details, [activeField.key]: value };
+      setDetails(updatedDetails);
+      onSave?.(updatedDetails);
+      toast.success(`${activeField.label} updated`);
+      setActiveField(null);
+      setInputValue("");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Couldn't save. Please try again.");
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -100,16 +124,25 @@ export default function BasicInfoCard({
                       </span>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => openEdit(field)}
-                      className="flex shrink-0 items-center gap-1 rounded bg-surface-container-high px-2.5 py-1.5 font-['Space_Grotesk'] text-[11px] font-semibold uppercase text-[#68dba9] transition-colors hover:bg-[#333537]"
-                    >
-                      <span className="material-symbols-outlined text-[14px]">
-                        edit
+                    {field.readOnly ? (
+                      <span className="flex shrink-0 items-center gap-1 px-2.5 py-1.5 font-['Space_Grotesk'] text-[11px] font-semibold uppercase text-[#87948b]">
+                        <span className="material-symbols-outlined text-[14px]">
+                          verified
+                        </span>
+                        Verified
                       </span>
-                      Edit
-                    </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => openEdit(field)}
+                        className="flex shrink-0 items-center gap-1 rounded bg-surface-container-high px-2.5 py-1.5 font-['Space_Grotesk'] text-[11px] font-semibold uppercase text-[#68dba9] transition-colors hover:bg-[#333537]"
+                      >
+                        <span className="material-symbols-outlined text-[14px]">
+                          {details?.[field.key] ? "edit" : "add"}
+                        </span>
+                        {details?.[field.key] ? "Edit" : "Add"}
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>
@@ -183,10 +216,10 @@ export default function BasicInfoCard({
                 <button
                   type="button"
                   onClick={saveEdit}
-                  disabled={!inputValue.trim()}
+                  disabled={!inputValue.trim() || isSaving}
                   className="rounded bg-[#68dba9] px-4 py-1.5 font-['Space_Grotesk'] text-[11px] font-semibold uppercase text-[#003825] transition-colors hover:bg-[#4edea3] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  Save
+                  {isSaving ? "Saving…" : "Save"}
                 </button>
               </div>
             </div>

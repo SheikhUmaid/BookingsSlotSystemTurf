@@ -9,8 +9,17 @@ const loadVenue = () => {
         venuePromise = fetchVenue()
             .then((res) => {
                 const v = res.data?.venue ?? null;
-                // Brand the browser tab / installed-app title with the turf's name.
-                if (v?.name) document.title = v.name;
+                // Brand the browser tab with the turf's name, and the label iOS uses for
+                // "Add to Home Screen" (read live from the page, so it follows renames
+                // without a redeploy). Android/desktop take the name from the manifest.
+                if (v?.name) {
+                    document.title = v.name;
+                    for (const meta of document.querySelectorAll(
+                        'meta[name="apple-mobile-web-app-title"], meta[name="application-name"]'
+                    )) {
+                        meta.setAttribute("content", v.name);
+                    }
+                }
                 return v;
             })
             .catch(() => {

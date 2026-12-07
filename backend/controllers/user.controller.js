@@ -4,6 +4,7 @@ import bcrypt from "bcrypt";
 import { getLicence } from "../services/licence.service.js";
 import { featureDeniedBody } from "../middlewares/licence.middleware.js";
 import {sendOtp} from "../utils/otp.js";
+import { createOtp, cancelOtp, verifyOtp, OtpError } from "../services/otp.service.js";
 
 const adminLogin = async (req, res) => {
     try {
@@ -76,55 +77,52 @@ const adminLogin = async (req, res) => {
 
 const sendOTP = async (req, res) => {
     try {
-        const { phone } = req.body;
-        if (!phone) {
-            return res.status(400).json({ message: "Phone number is required" });
+        const phone = String(req.body?.phone ?? "").replace(/\D/g, "");
+        if (!/^\d{10,15}$/.test(phone)) {
+            return res.status(400).json({ message: "Enter a valid mobile number" });
         }
 
-        let user = await User.findOne({ phone });
-        if (!user) {
-            user = new User({ phone });
-            await user.save();
+        // The code never leaves the server except by SMS; the token only names the request.
+        const { code, token, user } = await createOtp(phone);
+        if (process.env.NODE_ENV !== "production") {
+            console.log(`[dev] OTP for ${phone}: ${code}`);
         }
 
-        const otp = Math.floor(100000 + Math.random() * 900000).toString();
-        const token = jwt.sign({ id: user._id, otp }, process.env.JWT_SECRET, { expiresIn: '5m' });
-        console.log(`OTP for ${phone}: ${otp}`); // For testing purposes, log the OTP to the console
-       
         try {
-            await sendOtp(phone, otp, { channel: "sms", timeout: 10 });
-        }catch (error) {
+            await sendOtp(phone, code, { channel: "sms", timeout: 10 });
+        } catch (error) {
             console.error("Error sending OTP:", error);
-            return res.status(500).json({ message: "Failed to send OTP", error: error.message });
+            await cancelOtp(user).catch(() => {});
+            return res.status(502).json({ message: "Couldn't send the code. Please try again." });
         }
 
-
-        // Here you would send the OTP to the user's phone number using an SMS service
-
-        res.status(200).json({ message: "OTP sent successfully", token });
+        return res.status(200).json({ message: "OTP sent successfully", token });
     } catch (error) {
-        console.log(error.message)
-        res.status(500).json({ message: "Internal server error", error: error.message });
+        if (error instanceof OtpError) {
+            if (error.extra.retryAfter) res.set("Retry-After", String(error.extra.retryAfter));
+            return res.status(error.status).json({ message: error.message, ...error.extra });
+        }
+        console.error("sendOTP error:", error);
+        return res.status(500).json({ message: "Internal server error" });
     }
 };
 
 const verifyOTP = async (req, res) => {
     try {
-        const { token, otp } = req.body;
-        if (!token || !otp) {
-            console.log("Token or OTP missing:", { token, otp });
-            return res.status(400).json({ message: "Token and OTP are required" });
-            
-        }
-        
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-        if (decoded.otp !== otp) {
-            console.log("Invalid OTP:", { expected: decoded.otp, received: otp });
-            return res.status(400).json({ message: "Invalid OTP" });
+        const { token, otp } = req.body ?? {};
+        if (!token || !/^\d{6}$/.test(String(otp ?? "").trim())) {
+            return res.status(400).json({ message: "Enter the 6-digit code" });
         }
 
-        const user = await User.findById(decoded.id);
+        let user;
+        try {
+            user = await verifyOtp(token, otp);
+        } catch (error) {
+            if (error instanceof OtpError) {
+                return res.status(error.status).json({ message: error.message });
+            }
+            throw error;
+        }
         if (!user) {
             return res.status(404).json({ message: "User not found" });
         }
@@ -150,14 +148,21 @@ const verifyOTP = async (req, res) => {
 
 const updateUser = async (req,res)=>{
     try {
-        const {name, email} = req.body;
-        
+        const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
+        const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+
         if (!name && !email){
-            return res.status(400).json({"message": "name or email is required"})
+            return res.status(400).json({ message: "Name or email is required" })
+        }
+        if (name.length > 80){
+            return res.status(400).json({ message: "Name is too long" })
+        }
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+            return res.status(400).json({ message: "Enter a valid email address" })
         }
         const user = await User.findById(req.user.id);
         if(!user){
-            return res.status(404).json("message: user not found!")
+            return res.status(404).json({ message: "User not found" })
         }
         if (name){
             user.name = name;
@@ -166,7 +171,10 @@ const updateUser = async (req,res)=>{
             user.email = email;
         }
         await user.save();
-        return res.status(200).json({"message":"user updated successfully"});
+        return res.status(200).json({
+            message: "Profile updated successfully",
+            user: { name: user.name, email: user.email, phone: user.phone },
+        });
     } catch (error) {
         res.status(500).json({ message: "Internal server error", error: error.message });
         
@@ -177,9 +185,9 @@ const updateUser = async (req,res)=>{
 
 const getUser = async (req,res) =>{
     try{
-        const user = await User.findById(req.user.id).select("-_id -role -accessToken -__v")
+        const user = await User.findById(req.user.id).select("-_id -role -accessToken -__v -password -permissions")
         if(!user){
-            return res.status(404).json("message: user not found!")
+            return res.status(404).json({ message: "User not found" })
         }
         
         return res.status(200).json(user);

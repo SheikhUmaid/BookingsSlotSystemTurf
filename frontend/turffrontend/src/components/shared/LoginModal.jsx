@@ -93,7 +93,7 @@ export default function LoginModal({
             setCountdown(30);
             setMessage("Verification code sent successfully.");
         } catch (err) {
-            setError(err.message || "Unable to send OTP. Please try again.");
+            setError(err.response?.data?.message || "Unable to send OTP. Please try again.");
         } finally {
             setLoading(false);
         }
@@ -115,7 +115,6 @@ export default function LoginModal({
           
 
             // await onVerifyOtp(`+91${cleanPhone}`, otp);
-            console.log(verifyOtpToken)
             let res = await verifyOTP(verifyOtpToken, otp)
             localStorage.setItem("access_token", res.data.accessToken)
             localStorage.setItem("is_logged_in", "true")
@@ -123,7 +122,7 @@ export default function LoginModal({
             onSuccess?.(res.data);
             onClose?.();
         } catch (err) {
-            setError(JSON.parse(err.request.response).message || "Incorrect OTP. Please try again.");
+            setError(err.response?.data?.message || "Incorrect OTP. Please try again.");
         } finally {
             setLoading(false);
         }

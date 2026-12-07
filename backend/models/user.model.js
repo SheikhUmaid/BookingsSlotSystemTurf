@@ -28,7 +28,14 @@ const userSchema = mongoose.Schema({
     },
     password:{
         type:String,
-    }
+    },
+    // Pending sign-in code (see services/otp.service.js). Only a keyed hash is stored;
+    // the code itself exists only in the SMS. Hidden from queries unless selected.
+    otp_request_id:{ type:String, select:false },
+    otp_hash:{ type:String, select:false },
+    otp_expires_at:{ type:Date, select:false },
+    otp_attempts:{ type:Number, select:false },
+    otp_sent_at:{ type:Date, select:false },
 })
 
 
