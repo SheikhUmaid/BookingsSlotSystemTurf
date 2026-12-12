@@ -10,7 +10,8 @@
     "seed:time_slots": "node data/seed.time_slots.js",
     "seed:admin": "node data/seed.admin.js",
     "seed:demo": "node data/seed.demo_bookings.js",
-    "seed:demo:clear": "node data/seed.demo_bookings.js --clear"
+    "seed:demo:clear": "node data/seed.demo_bookings.js --clear",
+    "db:wipe": "node data/wipe.js"
   },
   "keywords": [],
   "author": "",
