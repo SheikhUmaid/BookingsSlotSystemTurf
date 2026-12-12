@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { Bell, User } from "lucide-react";
+import { User } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import LoginModal from "../shared/LoginModal";
 import { useAuth } from "../../services/auth.service";
 import { useVenue } from "../../hooks/useVenue";
 
 export default function HomeHeader() {
     const { isAuthenticated } = useAuth();
+    const navigate = useNavigate();
     const [loginOpen, setLoginOpen] = useState(false);
     const { venue, venueName, loading } = useVenue();
     const subline = venue?.tagline || venue?.city;
@@ -43,17 +45,13 @@ export default function HomeHeader() {
                 <div className="flex shrink-0 items-center gap-2 pt-1">
                     <button
                         type="button"
-                        aria-label="Notifications"
-                        className="relative flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.09] bg-surface-container text-on-surface-variant transition hover:border-white/20 hover:text-white"
-                    >
-                        <Bell size={17} strokeWidth={1.8} />
-                        {/* Unread indicator */}
-                        <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-emerald-400 ring-1 ring-[#121416]" />
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => { if (!isAuthenticated) setLoginOpen(true); }}
+                        onClick={() => {
+                            if (isAuthenticated) {
+                                navigate("/profile");
+                            } else {
+                                setLoginOpen(true);
+                            }
+                        }}
                         aria-label={isAuthenticated ? "Profile" : "Sign in"}
                         className="flex h-9 w-9 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-400/10 text-emerald-400 transition hover:bg-emerald-400/20"
                     >

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import HomeHeader from "../components/home/HomeHeader";
 import MemberGreeting from "../components/home/MemberGreeting";
 import ActiveSessionBanner from "../components/home/ActiveSessionBanner";
@@ -5,34 +6,83 @@ import HeroBooking from "../components/home/HeroBooking";
 import CuratedArenas from "../components/home/CuratedArenas";
 import PromoCarousel from "../components/home/PromoCarousel";
 import LivePitchRadar from "../components/home/LivePitchRadar";
-import MatchFinder from "../components/home/MatchFinder";
 import LastPlayedBar from "../components/home/LastPlayedBar";
+import VenueInfo from "../components/home/VenueInfo";
 import BuiltByZinth from "../components/shared/BuiltByZinth";
+import { getBooking, getUser } from "../services/api.service";
+import { useAuth } from "../services/auth.service";
 
-// Placeholder session — connect to your API when available
-const DEMO_SESSION = {
-    time: "07:00 PM",
-    pitch: "Pitch A",
-    notice: "Warmup Bay opens in 42 minutes",
-};
+function pickUserSessions(bookings) {
+    if (!Array.isArray(bookings) || bookings.length === 0) {
+        return { upcoming: null, lastPlayed: null };
+    }
 
-const DEMO_LAST = {
-    when: "Friday",
-    description: "Pitch A • 60 min Box Cricket",
-};
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    const todayMs = startOfToday.getTime();
+
+    const active = bookings.filter(
+        (b) => b?.status && b.status.toLowerCase() !== "cancelled"
+    );
+
+    const upcomingList = active
+        .filter((b) => new Date(b.date).getTime() >= todayMs)
+        .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
+    const pastList = active
+        .filter((b) => new Date(b.date).getTime() < todayMs)
+        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+    return {
+        upcoming: upcomingList[0] ?? null,
+        lastPlayed: pastList[0] ?? null,
+    };
+}
 
 function HomePage() {
+    const { isAuthenticated } = useAuth();
+    const [userName, setUserName] = useState("");
+    const [upcomingBooking, setUpcomingBooking] = useState(null);
+    const [lastBooking, setLastBooking] = useState(null);
+
+    useEffect(() => {
+        if (!isAuthenticated) {
+            setUserName("");
+            setUpcomingBooking(null);
+            setLastBooking(null);
+            return;
+        }
+
+        let cancelled = false;
+
+        Promise.allSettled([getUser(), getBooking()]).then(([userRes, bookingsRes]) => {
+            if (cancelled) return;
+            if (userRes.status === "fulfilled") {
+                setUserName(userRes.value?.data?.name || "");
+            }
+            if (bookingsRes.status === "fulfilled") {
+                const { upcoming, lastPlayed } = pickUserSessions(bookingsRes.value?.data);
+                setUpcomingBooking(upcoming);
+                setLastBooking(lastPlayed);
+            }
+        });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [isAuthenticated]);
+
     return (
         <div className="w-full min-h-screen bg-[#0b0d0e]">
             <HomeHeader />
-            <MemberGreeting name="Alex" />
-            <ActiveSessionBanner session={DEMO_SESSION} />
+            <MemberGreeting name={userName} />
+            <ActiveSessionBanner booking={upcomingBooking} />
             <HeroBooking />
             <PromoCarousel />
             <CuratedArenas />
             <LivePitchRadar />
-            <MatchFinder />
-            <LastPlayedBar lastSession={DEMO_LAST} />
+            <LastPlayedBar booking={lastBooking} />
+            <VenueInfo />
             <div className="px-4 pt-6 pb-2">
                 <BuiltByZinth />
             </div>
@@ -41,5 +91,3 @@ function HomePage() {
 }
 
 export default HomePage;
-
-// export default HomePage;

@@ -1,4 +1,5 @@
 import { useAuth } from "../../services/auth.service";
+import { useVenue } from "../../hooks/useVenue";
 
 // Returns greeting based on current hour
 function getGreeting() {
@@ -8,20 +9,20 @@ function getGreeting() {
     return "Good evening";
 }
 
-export default function MemberGreeting({ name = "Player" }) {
+export default function MemberGreeting({ name }) {
     const { isAuthenticated } = useAuth();
+    const { venueName } = useVenue();
+    const displayName = isAuthenticated && name ? name : "Player";
 
     return (
         <section className="px-5 pb-3">
-            {/* Field command label */}
             <p className="mb-1 font-['Space_Grotesk'] text-[10px] font-semibold uppercase tracking-[0.2em] text-on-surface-variant">
-                Field Command • Tier 01
+                {venueName} • Player Portal
             </p>
 
-            {/* Greeting row */}
             <div className="flex items-center justify-between gap-3">
                 <h2 className="font-['Space_Grotesk'] text-[20px] font-bold leading-tight tracking-tight text-white">
-                    {getGreeting()}, {isAuthenticated ? name : "Athlete"}.
+                    {getGreeting()}, {displayName}.
                 </h2>
 
                 {isAuthenticated && (
@@ -29,7 +30,7 @@ export default function MemberGreeting({ name = "Player" }) {
                         <span className="material-symbols-outlined text-[11px]">
                             verified
                         </span>
-                        Pro Member
+                        Member
                     </span>
                 )}
             </div>

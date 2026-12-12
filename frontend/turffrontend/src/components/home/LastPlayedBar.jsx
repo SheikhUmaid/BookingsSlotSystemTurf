@@ -1,11 +1,16 @@
 import { RotateCcw } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../services/auth.service";
+import { dateFormatter } from "../../services/date.service";
 
-export default function LastPlayedBar({ lastSession }) {
+export default function LastPlayedBar({ booking }) {
     const { isAuthenticated } = useAuth();
 
-    if (!isAuthenticated || !lastSession) return null;
+    if (!isAuthenticated || !booking) return null;
+
+    const when = dateFormatter(booking.date);
+    const parts = [booking.pitch?.name, booking.service?.name].filter(Boolean);
+    const description = parts.join(" • ") || "Turf Session";
 
     return (
         <section className="mx-5 mb-4">
@@ -20,10 +25,10 @@ export default function LastPlayedBar({ lastSession }) {
                 {/* Session info */}
                 <div className="min-w-0 flex-1">
                     <p className="font-['Space_Grotesk'] text-[9px] font-semibold uppercase tracking-widest text-on-surface-variant">
-                        Last Played {lastSession.when}
+                        Last Played {when}
                     </p>
-                    <p className="font-['Hanken_Grotesk'] text-xs font-medium text-white">
-                        {lastSession.description}
+                    <p className="truncate font-['Hanken_Grotesk'] text-xs font-medium text-white">
+                        {description}
                     </p>
                 </div>
 
