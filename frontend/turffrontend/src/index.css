@@ -76,6 +76,24 @@ body {
   animation: install-banner-in 260ms ease-out both;
 }
 
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(18px, 50vh, 0) rotate(180deg);
+  }
+  100% {
+    transform: translate3d(-10px, 110vh, 0) rotate(360deg);
+  }
+}
+
+.snowflake {
+  animation: snowfall var(--fall-duration, 10s) linear var(--fall-delay, 0s) infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .install-banner-in { animation: none; }
+  .snowflake { animation: none; opacity: 0.25; }
 }

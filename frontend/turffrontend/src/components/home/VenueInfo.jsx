@@ -1,5 +1,6 @@
 import { Clock, MapPin, Phone } from "lucide-react";
 import { useVenue } from "../../hooks/useVenue";
+import { SnowCap } from "./WinterOverlay";
 
 export default function VenueInfo() {
     const { venue, venueName } = useVenue();
@@ -33,7 +34,8 @@ export default function VenueInfo() {
                 )}
             </div>
 
-            <div className="space-y-2.5 rounded-xl border border-white/[0.07] bg-surface-container p-4">
+            <div className="relative space-y-2.5 rounded-xl border border-sky-200/20 bg-surface-container p-4 pt-5">
+                <SnowCap variant="wide" />
                 <p className="font-['Space_Grotesk'] text-sm font-bold text-white">
                     {venueName}
                 </p>

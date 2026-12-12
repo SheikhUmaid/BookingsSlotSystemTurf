@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useSports } from "../../hooks/useSports";
 import SportIcon from "../shared/SportIcon";
+import { SnowCap } from "./WinterOverlay";
 
 const SPORT_IMAGES = {
     sports_cricket:
@@ -31,8 +32,9 @@ function SportCard({ sport }) {
     return (
         <Link
             to="/book"
-            className="flex flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-surface-container transition hover:border-emerald-400/30"
+            className="relative flex flex-col rounded-xl border border-sky-200/20 bg-surface-container transition hover:border-emerald-400/30"
         >
+            <SnowCap variant="compact" />
             {/* Image zone */}
             <div className="relative h-24 w-full overflow-hidden rounded-t-xl">
                 <img

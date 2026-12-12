@@ -8,6 +8,7 @@ import PromoCarousel from "../components/home/PromoCarousel";
 import LivePitchRadar from "../components/home/LivePitchRadar";
 import LastPlayedBar from "../components/home/LastPlayedBar";
 import VenueInfo from "../components/home/VenueInfo";
+import { SnowfallOverlay, WinterBanner } from "../components/home/WinterOverlay";
 import BuiltByZinth from "../components/shared/BuiltByZinth";
 import { getBooking, getUser } from "../services/api.service";
 import { useAuth } from "../services/auth.service";
@@ -73,9 +74,11 @@ function HomePage() {
     }, [isAuthenticated]);
 
     return (
-        <div className="w-full min-h-screen bg-[#0b0d0e]">
+        <div className="relative w-full min-h-screen bg-[#0b0d0e]">
+            <SnowfallOverlay />
             <HomeHeader />
             <MemberGreeting name={userName} />
+            <WinterBanner />
             <ActiveSessionBanner booking={upcomingBooking} />
             <HeroBooking />
             <PromoCarousel />

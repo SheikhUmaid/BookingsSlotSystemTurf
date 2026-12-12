@@ -3,6 +3,7 @@ import { Clock } from "lucide-react";
 import { Link } from "react-router-dom";
 import { usePitches } from "../../hooks/usePitches";
 import { fetchAvailableTimeSlots } from "../../services/api.service";
+import { SnowCap } from "./WinterOverlay";
 
 function formatTime12h(time) {
     if (!time) return "";
@@ -26,7 +27,8 @@ function PitchCard({ pitch, availability }) {
     const isAvailable = openCount === null ? true : openCount > 0;
 
     return (
-        <div className="rounded-xl border border-white/[0.07] bg-surface-container p-4">
+        <div className="relative rounded-xl border border-sky-200/20 bg-surface-container p-4 pt-5">
+            <SnowCap variant="wide" />
             {/* Header row */}
             <div className="mb-3 flex items-start justify-between gap-3">
                 <div className="flex items-start gap-2 min-w-0">
@@ -157,7 +159,8 @@ export default function LivePitchRadar() {
                     <div className="h-24 animate-pulse rounded-xl border border-white/[0.06] bg-surface-container" />
                 </div>
             ) : list.length === 0 ? (
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-surface-container p-4">
+                <div className="relative flex items-center justify-between gap-3 rounded-xl border border-sky-200/20 bg-surface-container p-4 pt-5">
+                    <SnowCap variant="wide" />
                     <div>
                         <p className="font-['Space_Grotesk'] text-[14px] font-semibold text-white">
                             Check Today&apos;s Open Slots

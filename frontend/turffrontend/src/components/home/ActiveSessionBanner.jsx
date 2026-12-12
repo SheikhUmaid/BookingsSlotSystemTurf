@@ -3,6 +3,7 @@ import { QrCode } from "lucide-react";
 import { useAuth } from "../../services/auth.service";
 import { dateFormatter } from "../../services/date.service";
 import TicketQRModal from "../my_bookings/TicketQRModal";
+import { SnowCap } from "./WinterOverlay";
 
 function formatTime12h(time) {
     if (!time) return "";
@@ -25,8 +26,9 @@ export default function ActiveSessionBanner({ booking }) {
 
     return (
         <>
-            <section className="mx-5 mb-4">
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-surface-container px-4 py-3">
+            <section className="mx-5 mb-4 pt-1">
+                <div className="relative flex items-center justify-between gap-3 rounded-xl border border-sky-200/20 bg-surface-container px-4 pb-3 pt-4">
+                    <SnowCap variant="wide" />
                     {/* Icon */}
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-400/10 text-emerald-400">
                         <span className="material-symbols-outlined text-[18px]">

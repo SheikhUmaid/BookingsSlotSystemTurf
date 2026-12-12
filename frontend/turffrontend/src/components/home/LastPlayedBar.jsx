@@ -2,6 +2,7 @@ import { RotateCcw } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../services/auth.service";
 import { dateFormatter } from "../../services/date.service";
+import { SnowCap } from "./WinterOverlay";
 
 export default function LastPlayedBar({ booking }) {
     const { isAuthenticated } = useAuth();
@@ -13,8 +14,9 @@ export default function LastPlayedBar({ booking }) {
     const description = parts.join(" • ") || "Turf Session";
 
     return (
-        <section className="mx-5 mb-4">
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-surface-container px-4 py-3">
+        <section className="mx-5 mb-4 pt-1">
+            <div className="relative flex items-center justify-between gap-3 rounded-xl border border-sky-200/20 bg-surface-container px-4 pb-3 pt-4">
+                <SnowCap variant="wide" />
                 {/* Clock icon */}
                 <div className="flex h-7 w-7 shrink-0 items-center justify-center text-on-surface-variant">
                     <span className="material-symbols-outlined text-[18px]">

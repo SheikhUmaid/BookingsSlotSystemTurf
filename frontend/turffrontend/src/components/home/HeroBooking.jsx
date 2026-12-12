@@ -2,6 +2,7 @@ import { CalendarDays, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useVenue } from "../../hooks/useVenue";
 import { useAuth } from "../../services/auth.service";
+import { SnowCap } from "./WinterOverlay";
 
 const HERO_IMAGE =
     "https://lh3.googleusercontent.com/aida-public/AB6AXuBHvHM6uDbxB8C9Kf04H_BIDwfM7FrhrT_TuJzijzuqnwlvURBFrFF-utVQeidNAmsbUWvJy2Hc9ECmjG1sM8E1OFAed0vS0J6o-w7denrd4qdtlZWLB7Xt2zcDFCMgTKM--rDfv9tBvY0KDQegWLjR48hUiySvf9iiCUGLuvO1Ry8LDNtjR2Iv_HZKI393YxPg5AOIWu5eYSfD3DpJWJ9qmtfbEC8JeUJVr--fHtGRphhembrwfnvM7Q";
@@ -23,9 +24,11 @@ export default function HeroBooking() {
             : null);
 
     return (
-        <section className="relative mx-5 mb-6 overflow-hidden rounded-2xl">
-            {/* Top status tag */}
-            <div className="flex items-center gap-2 rounded-t-2xl border border-emerald-400/20 bg-emerald-400/15 px-4 py-2">
+        <section className="relative mx-5 mb-6 pt-1">
+            <div className="relative overflow-hidden rounded-2xl border border-sky-200/20">
+                <SnowCap variant="wide" />
+                {/* Top status tag */}
+                <div className="flex items-center gap-2 rounded-t-2xl border-b border-emerald-400/20 bg-emerald-400/15 px-4 pb-2 pt-3.5">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
                 <p className="truncate font-['Space_Grotesk'] text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-400">
                     {statusLabel}
@@ -96,6 +99,7 @@ export default function HeroBooking() {
                         ) : null}
                     </div>
                 </div>
+            </div>
             </div>
         </section>
     );
