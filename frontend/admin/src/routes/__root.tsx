@@ -3,15 +3,17 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
+  redirect,
   useRouter,
   useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { getToken } from "@/lib/api";
 import { StoreProvider } from "@/lib/store";
 import { AppShell } from "@/components/turf/AppShell";
 import { Toaster } from "@/components/ui/sonner";
@@ -78,6 +80,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  beforeLoad: ({ location }) => {
+    if (typeof window !== "undefined" && location.pathname !== "/login" && !getToken()) {
+      throw redirect({ to: "/login", replace: true });
+    }
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -123,8 +130,25 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isAuthPage = pathname === "/login";
+  const [authState, setAuthState] = useState<"checking" | "authenticated" | "unauthenticated">(
+    () => (isAuthPage ? "authenticated" : "checking"),
+  );
+
+  useEffect(() => {
+    if (isAuthPage) {
+      setAuthState("authenticated");
+      return;
+    }
+    if (getToken()) {
+      setAuthState("authenticated");
+      return;
+    }
+    setAuthState("unauthenticated");
+    router.navigate({ to: "/login", replace: true });
+  }, [isAuthPage, pathname, router]);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -132,10 +156,14 @@ function RootComponent() {
       <StoreProvider>
         {isAuthPage ? (
           <Outlet />
-        ) : (
+        ) : authState === "authenticated" ? (
           <AppShell>
             <Outlet />
           </AppShell>
+        ) : (
+          <div className="flex min-h-screen items-center justify-center bg-surface">
+            <div className="size-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+          </div>
         )}
         <Toaster position="top-right" />
       </StoreProvider>

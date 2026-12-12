@@ -42,6 +42,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { clearAuthStorage } from "@/lib/api";
 import { useStore } from "@/lib/store";
 import { BookingModal } from "./BookingModal";
 import { useSubscription, type FeatureKey, type StaffArea } from "@/lib/useSubscription";
@@ -104,9 +105,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const handleLogout = () => {
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("admin_user");
+    clearAuthStorage();
     toast.success("Logged out successfully");
     navigate({ to: "/login" });
   };

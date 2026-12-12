@@ -13,6 +13,24 @@ export function getToken(): string {
   }
 }
 
+export function clearAuthStorage(): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("admin_user");
+  } catch {
+    /* ignore storage errors */
+  }
+}
+
+function handleUnauthorized(): void {
+  clearAuthStorage();
+  if (typeof window !== "undefined" && window.location.pathname !== "/login") {
+    window.location.replace("/login");
+  }
+}
+
 /** Error thrown by adminFetch. `code` is the backend's machine-readable code, e.g. "PLAN_LIMIT_REACHED". */
 export class ApiError extends Error {
   status: number;
@@ -42,6 +60,9 @@ export async function adminFetch<T = unknown>(
     },
   });
   if (!res.ok) {
+    if (res.status === 401) {
+      handleUnauthorized();
+    }
     const text = await res.text().catch(() => res.statusText);
     let body: { message?: string; code?: string } | undefined;
     try {
@@ -60,6 +81,9 @@ export async function adminDownload(path: string, fallbackName: string): Promise
     headers: { Authorization: `Bearer ${getToken()}` },
   });
   if (!res.ok) {
+    if (res.status === 401) {
+      handleUnauthorized();
+    }
     const text = await res.text().catch(() => res.statusText);
     let message = text;
     try {
