@@ -96,36 +96,36 @@ export default function BasicInfoCard({
     ) : <>
             <section className="w-full px-5 pt-5">
               <div className="mb-3 flex items-center justify-between gap-2">
-                <span className="font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-widest text-[#bccac0]">
+                <span className="font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-widest text-slate-600">
                   Basic Information
                 </span>
 
-                <span className="font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-wider text-[#68dba9]">
+                <span className="font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
                   Verified Profile
                 </span>
               </div>
 
-              <div className="space-y-3 rounded-lg bg-surface-container p-5 shadow-sm">
+              <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
                 {fields.map((field, index) => (
                   <div
                     key={field.key}
                     className={`flex items-center justify-between gap-3 py-2 ${index !== fields.length - 1
-                      ? "border-b border-surface-container-high/60"
+                      ? "border-b border-slate-100"
                       : ""
                       }`}
                   >
                     <div className="flex min-w-0 flex-col">
-                      <span className="font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-wider text-[#bccac0]">
+                      <span className="font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                         {field.label}
                       </span>
 
-                      <span className="mt-0.5 wrap-break-word font-['Hanken_Grotesk'] text-[15px] font-medium text-on-surface">
+                      <span className="mt-0.5 wrap-break-word font-['Hanken_Grotesk'] text-[15px] font-medium text-slate-900">
                         {details?.[field.key] || "—"}
                       </span>
                     </div>
 
                     {field.readOnly ? (
-                      <span className="flex shrink-0 items-center gap-1 px-2.5 py-1.5 font-['Space_Grotesk'] text-[11px] font-semibold uppercase text-[#87948b]">
+                      <span className="flex shrink-0 items-center gap-1 px-2.5 py-1.5 font-['Space_Grotesk'] text-[11px] font-semibold uppercase text-slate-500">
                         <span className="material-symbols-outlined text-[14px]">
                           verified
                         </span>
@@ -135,7 +135,7 @@ export default function BasicInfoCard({
                       <button
                         type="button"
                         onClick={() => openEdit(field)}
-                        className="flex shrink-0 items-center gap-1 rounded bg-surface-container-high px-2.5 py-1.5 font-['Space_Grotesk'] text-[11px] font-semibold uppercase text-[#68dba9] transition-colors hover:bg-[#333537]"
+                        className="flex shrink-0 items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 font-['Space_Grotesk'] text-[11px] font-semibold uppercase text-emerald-700 transition-colors hover:bg-emerald-100"
                       >
                         <span className="material-symbols-outlined text-[14px]">
                           {details?.[field.key] ? "edit" : "add"}
@@ -151,7 +151,7 @@ export default function BasicInfoCard({
 
         {activeField && (
           <div
-            className="fixed inset-0 z-100 flex items-center justify-center bg-surface/85 px-4 backdrop-blur-sm"
+            className="fixed inset-0 z-100 flex items-center justify-center bg-slate-900/45 px-4 backdrop-blur-sm"
             onMouseDown={(event) => {
               if (event.target === event.currentTarget) closeEdit();
             }}
@@ -160,25 +160,25 @@ export default function BasicInfoCard({
               role="dialog"
               aria-modal="true"
               aria-labelledby="edit-profile-title"
-              className="relative w-full max-w-xs rounded-xl bg-surface-container p-6 shadow-2xl"
+              className="relative w-full max-w-xs rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
             >
               <button
                 type="button"
                 onClick={closeEdit}
                 aria-label="Close dialog"
-                className="absolute right-3 top-3 text-[#bccac0] hover:text-on-surface"
+                className="absolute right-3 top-3 text-slate-400 hover:text-slate-700"
               >
                 <span className="material-symbols-outlined">close</span>
               </button>
 
               <div className="mb-3 flex items-center gap-2">
-                <span className="material-symbols-outlined text-[22px] text-[#68dba9]">
+                <span className="material-symbols-outlined text-[22px] text-emerald-600">
                   edit_note
                 </span>
 
                 <span
                   id="edit-profile-title"
-                  className="font-['Space_Grotesk'] text-sm font-semibold uppercase tracking-wider text-on-surface"
+                  className="font-['Space_Grotesk'] text-sm font-semibold uppercase tracking-wider text-slate-900"
                 >
                   Update Detail
                 </span>
@@ -186,7 +186,7 @@ export default function BasicInfoCard({
 
               <label
                 htmlFor="profile-edit-input"
-                className="mb-1 block font-['Space_Grotesk'] text-[11px] font-semibold uppercase text-[#bccac0]"
+                className="mb-1 block font-['Space_Grotesk'] text-[11px] font-semibold uppercase text-slate-500"
               >
                 {activeField.label}
               </label>
@@ -201,14 +201,14 @@ export default function BasicInfoCard({
                   if (event.key === "Escape") closeEdit();
                 }}
                 autoFocus
-                className="mb-4 w-full rounded border border-[#3d4a42] bg-surface-container-high px-3 py-2 font-['Hanken_Grotesk'] text-[15px] text-on-surface outline-none focus:border-[#68dba9]"
+                className="mb-4 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 font-['Hanken_Grotesk'] text-[15px] text-slate-900 outline-none focus:border-emerald-600 focus:bg-white"
               />
 
               <div className="flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={closeEdit}
-                  className="rounded px-3 py-1.5 font-['Space_Grotesk'] text-[11px] font-semibold uppercase text-[#bccac0] hover:text-on-surface"
+                  className="rounded px-3 py-1.5 font-['Space_Grotesk'] text-[11px] font-semibold uppercase text-slate-500 hover:text-slate-900"
                 >
                   Cancel
                 </button>
@@ -217,7 +217,7 @@ export default function BasicInfoCard({
                   type="button"
                   onClick={saveEdit}
                   disabled={!inputValue.trim() || isSaving}
-                  className="rounded bg-[#68dba9] px-4 py-1.5 font-['Space_Grotesk'] text-[11px] font-semibold uppercase text-[#003825] transition-colors hover:bg-[#4edea3] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg bg-emerald-600 px-4 py-1.5 font-['Space_Grotesk'] text-[11px] font-semibold uppercase text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isSaving ? "Saving…" : "Save"}
                 </button>

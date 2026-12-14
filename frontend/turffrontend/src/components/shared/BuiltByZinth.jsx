@@ -8,10 +8,10 @@ export default function BuiltByZinth({ className = "" }) {
             href={ZINTH_URL}
             target="_blank"
             rel="noreferrer"
-            className={`group block rounded-lg border border-white/5 bg-[#141414] px-3.5 py-3 transition-colors hover:bg-[#1b1b1b] ${className}`}
+            className={`group block rounded-xl border border-slate-200 bg-white px-3.5 py-3 shadow-xs transition-colors hover:bg-slate-50 ${className}`}
         >
             <div className="flex items-center justify-between">
-                <span className="text-[9.5px] font-medium uppercase tracking-[0.16em] text-white/55">
+                <span className="text-[9.5px] font-medium uppercase tracking-[0.16em] text-slate-500">
                     Built by
                 </span>
                 <span
@@ -21,10 +21,10 @@ export default function BuiltByZinth({ className = "" }) {
                     arrow_outward
                 </span>
             </div>
-            <div className="font-['Barlow_Condensed'] text-[19px] font-bold uppercase leading-tight tracking-wide text-white">
+            <div className="font-['Barlow_Condensed'] text-[19px] font-bold uppercase leading-tight tracking-wide text-slate-900">
                 Zinth <span style={{ color: ZINTH_ORANGE }}>Labs</span>
             </div>
-            <div className="text-[10.5px] leading-snug text-white/60">
+            <div className="text-[10.5px] leading-snug text-slate-500">
                 Digital product studio for bold businesses.
             </div>
         </a>

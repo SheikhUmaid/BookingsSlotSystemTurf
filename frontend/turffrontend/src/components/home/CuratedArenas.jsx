@@ -32,7 +32,7 @@ function SportCard({ sport }) {
     return (
         <Link
             to="/book"
-            className="relative flex flex-col rounded-xl border border-sky-200/20 bg-surface-container transition hover:border-emerald-400/30"
+            className="relative flex flex-col rounded-xl border border-sky-200 bg-white shadow-sm shadow-slate-900/5 transition hover:border-emerald-300"
         >
             <SnowCap variant="compact" />
             {/* Image zone */}
@@ -43,31 +43,31 @@ function SportCard({ sport }) {
                     className="h-full w-full object-cover"
                     loading="lazy"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-white via-white/15 to-transparent" />
             </div>
 
             {/* Card body */}
             <div className="flex flex-1 flex-col justify-between p-3">
                 <div>
                     <div className="mb-1 flex items-center gap-1.5">
-                        <SportIcon icon={sport.icon} className="text-[15px] text-emerald-400" />
-                        <span className="truncate font-['Space_Grotesk'] text-[11px] font-bold uppercase tracking-wider text-white">
+                        <SportIcon icon={sport.icon} className="text-[15px] text-emerald-600" />
+                        <span className="truncate font-['Space_Grotesk'] text-[11px] font-bold uppercase tracking-wider text-slate-900">
                             {sport.name}
                         </span>
                     </div>
 
                     {sport.description && (
-                        <p className="mb-2.5 line-clamp-2 font-['Hanken_Grotesk'] text-[11px] leading-relaxed text-on-surface-variant">
+                        <p className="mb-2.5 line-clamp-2 font-['Hanken_Grotesk'] text-[11px] leading-relaxed text-slate-500">
                             {sport.description}
                         </p>
                     )}
                 </div>
 
                 <div className="flex items-center justify-between pt-1">
-                    <span className="font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+                    <span className="font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
                         Book Slot
                     </span>
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-400/10 text-emerald-400">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
                         <ArrowRight size={13} strokeWidth={2.2} />
                     </span>
                 </div>
@@ -84,12 +84,12 @@ export default function CuratedArenas() {
         <section className="px-5 mb-6">
             {/* Section header */}
             <div className="mb-3 flex items-center justify-between">
-                <span className="font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-widest text-[#bccac0]">
+                <span className="font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-widest text-slate-600">
                     Sports & Services
                 </span>
                 <Link
                     to="/book"
-                    className="font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-wider text-emerald-400 hover:underline"
+                    className="font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-wider text-emerald-700 hover:underline"
                 >
                     Book Now
                 </Link>
@@ -100,7 +100,7 @@ export default function CuratedArenas() {
                     {[0, 1].map((i) => (
                         <div
                             key={i}
-                            className="h-44 animate-pulse rounded-xl border border-white/[0.06] bg-surface-container"
+                            className="h-44 animate-pulse rounded-xl border border-slate-200 bg-white"
                         />
                     ))}
                 </div>

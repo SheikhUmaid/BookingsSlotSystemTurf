@@ -4,13 +4,13 @@ import { ArrowRight, Check, Clock, Copy, Megaphone, Tag, Trophy } from "lucide-r
 import toast from "react-hot-toast";
 import { fetchPromotions } from "../../services/api.service";
 
-/** Kept in sync with the admin panel's preview palette. */
+/** Light-friendly rich card palette kept distinct over the light canvas. */
 const THEMES = {
-    emerald: { from: "#064e3b", accent: "#34d399", ring: "rgba(52,211,153,.30)" },
-    amber: { from: "#78350f", accent: "#fbbf24", ring: "rgba(251,191,36,.30)" },
-    sky: { from: "#0c4a6e", accent: "#38bdf8", ring: "rgba(56,189,248,.30)" },
-    rose: { from: "#881337", accent: "#fb7185", ring: "rgba(251,113,133,.30)" },
-    violet: { from: "#4c1d95", accent: "#a78bfa", ring: "rgba(167,139,250,.30)" },
+    emerald: { from: "#065f46", to: "#0f766e", accent: "#6ee7b7", ctaText: "#052e16", ring: "rgba(5,150,105,.25)" },
+    amber: { from: "#92400e", to: "#78350f", accent: "#fde68a", ctaText: "#451a03", ring: "rgba(217,119,6,.25)" },
+    sky: { from: "#0369a1", to: "#0c4a6e", accent: "#bae6fd", ctaText: "#082f49", ring: "rgba(2,132,199,.25)" },
+    rose: { from: "#9f1239", to: "#881337", accent: "#fecdd3", ctaText: "#4c0519", ring: "rgba(225,29,72,.25)" },
+    violet: { from: "#5b21b6", to: "#4c1d95", accent: "#ddd6fe", ctaText: "#2e1065", ring: "rgba(124,58,237,.25)" },
 };
 
 const TYPE_META = {
@@ -68,14 +68,14 @@ function PromoSlide({ promo }) {
 
     const ctaClass =
         "inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 font-['Space_Grotesk'] text-[11px] font-bold uppercase tracking-wider transition active:scale-[0.98]";
-    const ctaStyle = { background: theme.accent, color: "#052e16" };
+    const ctaStyle = { background: theme.accent, color: theme.ctaText };
 
     return (
         <article
-            className="relative flex h-full min-h-[176px] w-full overflow-hidden rounded-2xl border"
+            className="relative flex h-full min-h-[176px] w-full overflow-hidden rounded-2xl border shadow-md shadow-slate-900/10"
             style={{
                 borderColor: theme.ring,
-                background: `linear-gradient(135deg, ${theme.from} 0%, #131618 72%)`,
+                background: `linear-gradient(135deg, ${theme.from} 0%, ${theme.to} 100%)`,
             }}
         >
             {promo.image && (
@@ -218,11 +218,11 @@ export default function PromoCarousel() {
     return (
         <section className="mb-6 px-5" aria-label="Offers and announcements">
             <div className="mb-3 flex items-center justify-between">
-                <span className="font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-widest text-[#bccac0]">
+                <span className="font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-widest text-slate-600">
                     Offers & Updates
                 </span>
                 {promos.length > 1 && (
-                    <span className="font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+                    <span className="font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
                         {index + 1} / {promos.length}
                     </span>
                 )}
@@ -253,7 +253,7 @@ export default function PromoCarousel() {
                             aria-label={`Show promotion ${i + 1}`}
                             onClick={() => goTo(i)}
                             className={`h-1.5 rounded-full transition-all ${
-                                i === index ? "w-5 bg-emerald-400" : "w-1.5 bg-white/20"
+                                i === index ? "w-5 bg-emerald-600" : "w-1.5 bg-slate-300"
                             }`}
                         />
                     ))}

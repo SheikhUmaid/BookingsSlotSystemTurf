@@ -22,16 +22,16 @@ export default function PitchEnclosure({ pitches = [], loading = false, selected
             </div>
 
             {loading ? (
-                <div className="p-3 rounded-xl bg-surface-container-lowest border border-white/10 text-xs text-on-surface-variant">
+                <div className="p-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-500">
                     Loading pitches...
                 </div>
             ) : pitches.length === 0 ? (
-                <div className="p-3 rounded-xl bg-surface-container-lowest border border-white/10 text-xs text-on-surface-variant">
+                <div className="p-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-500">
                     No pitches available right now.
                 </div>
             ) : (
                 <div
-                    className={`relative grid ${gridCols} p-1 rounded-xl bg-surface-container-lowest border border-white/10 gap-1 overflow-hidden`}
+                    className={`relative grid ${gridCols} p-1 rounded-xl bg-slate-200/75 border border-slate-200 gap-1 overflow-hidden`}
                     id="pitch-container"
                 >
                     {pitches.map((pitch) => {
@@ -45,8 +45,8 @@ export default function PitchEnclosure({ pitches = [], loading = false, selected
                                 onClick={() => onPitchChange?.(pitch._id)}
                                 aria-pressed={isSelected}
                                 className={`pitch-segment relative z-10 py-2.5 px-3 rounded-lg text-center text-xs font-headline-sm transition-all active:scale-98 ${isSelected
-                                        ? 'text-on-primary font-bold bg-primary shadow-sm'
-                                        : 'text-on-surface-variant hover:text-white font-medium bg-transparent'
+                                        ? 'text-white font-bold bg-emerald-600 shadow-sm'
+                                        : 'text-slate-600 hover:text-slate-900 font-medium bg-transparent'
                                     }`}
                             >
                                 {pitch.name}{' '}

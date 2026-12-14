@@ -107,11 +107,11 @@ export default function TimeSlotSelection({ date, pitch, onSlotChange }) {
                             {session.icon}
                         </span>
 
-                        <h3 className="font-headline-sm text-xs font-semibold text-white uppercase tracking-wider">
+                        <h3 className="font-headline-sm text-xs font-semibold text-slate-900 uppercase tracking-wider">
                             {session.title}
                         </h3>
 
-                        <div className="flex-1 h-px bg-white/10" />
+                        <div className="flex-1 h-px bg-slate-200" />
 
                         {session.prime && (
                             <span className="text-[10px] font-bold text-primary uppercase tracking-wide">
@@ -139,7 +139,7 @@ export default function TimeSlotSelection({ date, pitch, onSlotChange }) {
                                     <div
                                         key={slot.id}
                                         aria-disabled="true"
-                                        className={`locked-card p-3 rounded-xl bg-surface-container-lowest border border-white/5 text-left flex flex-col justify-between h-18 opacity-35 cursor-not-allowed select-none ${slot.fullWidth ? "col-span-2" : ""
+                                        className={`locked-card p-3 rounded-xl bg-slate-100 border border-slate-200 text-left flex flex-col justify-between h-18 opacity-55 cursor-not-allowed select-none ${slot.fullWidth ? "col-span-2" : ""
                                             }`}
                                     >
                                         <div className="flex items-center justify-between w-full">
@@ -177,10 +177,10 @@ export default function TimeSlotSelection({ date, pitch, onSlotChange }) {
                                         ? "col-span-2 items-center justify-between active:scale-[0.99]"
                                         : "flex-col justify-between h-18 active:scale-[0.98]"
                                         } ${isSelected
-                                            ? "active bg-surface-container-high border-2 border-primary shadow-sm relative"
-                                            : "bg-surface-container-low border border-white/10 hover:border-white/25"
+                                            ? "active bg-emerald-50 border-2 border-emerald-600 shadow-sm relative"
+                                            : "bg-white border border-slate-200 hover:border-emerald-300 shadow-xs"
                                         } ${isDisabled
-                                            ? "opacity-40 cursor-not-allowed"
+                                            ? "opacity-45 cursor-not-allowed"
                                             : ""
                                         }`}
                                 >
@@ -193,14 +193,14 @@ export default function TimeSlotSelection({ date, pitch, onSlotChange }) {
 
                                                 <span
                                                     className={`font-headline-sm text-xs ${isSelected
-                                                        ? "font-bold text-primary"
-                                                        : "font-semibold text-white"
+                                                        ? "font-bold text-emerald-700"
+                                                        : "font-semibold text-slate-900"
                                                         }`}
                                                 >
                                                     {slot.time}
                                                 </span>
 
-                                                <span className="text-[9px] px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface-variant font-medium uppercase">
+                                                <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium uppercase">
                                                     Late Night
                                                 </span>
 
@@ -222,8 +222,8 @@ export default function TimeSlotSelection({ date, pitch, onSlotChange }) {
                                             <div className="flex items-center justify-between w-full">
                                                 <span
                                                     className={`font-headline-sm text-xs ${isSelected
-                                                        ? "font-bold text-primary"
-                                                        : "font-semibold text-white"
+                                                        ? "font-bold text-emerald-700"
+                                                        : "font-semibold text-slate-900"
                                                         }`}
                                                 >
                                                     {slot.time}
@@ -271,7 +271,7 @@ export default function TimeSlotSelection({ date, pitch, onSlotChange }) {
             ))}
 
             {selectedSlot.length > 0 && (
-                <div className="flex items-center justify-between border-t border-white/10 pt-3">
+                <div className="flex items-center justify-between border-t border-slate-200 pt-3">
                     <div>
                         <p className="text-xs text-on-surface-variant">
                             {selectedSlot.length} slot
@@ -295,7 +295,7 @@ export default function TimeSlotSelection({ date, pitch, onSlotChange }) {
                                 price: 0,
                             });
                         }}
-                        className="text-xs font-medium text-on-surface-variant underline underline-offset-2 hover:text-white"
+                        className="text-xs font-medium text-slate-500 underline underline-offset-2 hover:text-slate-900"
                     >
                         Clear selection
                     </button>

@@ -14,7 +14,7 @@ const sessionConfig = {
     "Afternoon Sessions": {
         title: "Afternoon Sessions (12:00 – 17:00)",
         icon: "light_mode",
-        iconColor: "text-amber-400",
+        iconColor: "text-amber-500",
     },
     "Floodlit Evening": {
         title: "Floodlit Evening (17:00 – 23:00)",

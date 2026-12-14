@@ -17,20 +17,19 @@ export default function CheckoutBar({
         `₹${price.toLocaleString("en-IN")}`;
 
     return (
-        // <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#121416] border-t border-white/10 shadow-[0_-8px_24px_rgba(0,0,0,0.6)]">
-        <div className="fixed bottom-[62px] left-0 right-0 z-40 bg-[#121416] border-t border-white/10 shadow-[0_-8px_24px_rgba(0,0,0,0.6)]">
-            <div className="border-b border-white/10 px-4 py-2.5 max-w-xl mx-auto w-full">
+        <div className="fixed bottom-[62px] left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-6px_24px_rgba(15,23,42,0.08)]">
+            <div className="border-b border-slate-100 px-4 py-2.5 max-w-xl mx-auto w-full">
                 <div className="flex items-center justify-between gap-3">
                     <div className="flex flex-col min-w-0">
                         <div className="flex items-baseline gap-1.5">
-                            <span className="font-headline-lg text-2xl font-black tracking-tight text-white leading-none">
+                            <span className="font-headline-lg text-2xl font-black tracking-tight text-slate-900 leading-none">
                                 {formatPrice(total)}
                             </span>
 
                             <button
                                 type="button"
                                 onClick={onDetailsClick}
-                                className="text-[11px] text-on-surface-variant hover:text-white underline underline-offset-2 flex items-center gap-0.5"
+                                className="text-[11px] text-slate-500 hover:text-slate-900 underline underline-offset-2 flex items-center gap-0.5"
                             >
                                 <span>Details</span>
                                 <span className="material-symbols-outlined text-[12px]">
@@ -39,7 +38,7 @@ export default function CheckoutBar({
                             </button>
                         </div>
 
-                        <p className="text-[11px] text-primary font-medium truncate mt-1">
+                        <p className="text-[11px] text-emerald-700 font-medium truncate mt-1">
                             {date} • {pitch}
                         </p>
                     </div>
@@ -48,7 +47,7 @@ export default function CheckoutBar({
                         type="button"
                         onClick={onProceed}
                         disabled={isProcessing || disabled}
-                        className="shrink-0 px-5 py-2.5 rounded-xl bg-primary hover:bg-[#3ec470] active:scale-95 text-on-primary font-headline-sm text-xs font-bold tracking-wide flex items-center gap-1.5 shadow-sm transition-all disabled:opacity-80 disabled:cursor-not-allowed"
+                        className="shrink-0 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-headline-sm text-xs font-bold tracking-wide flex items-center gap-1.5 shadow-md shadow-emerald-600/20 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                         <span>
                             {disabled ? "Booking Unavailable" : isProcessing ? "Securing Slot..." : "Proceed to Payment"}
@@ -60,11 +59,11 @@ export default function CheckoutBar({
                     </button>
                 </div>
 
-                <div className="flex items-center justify-center gap-1.5 pt-1.5 mt-1.5 border-t border-white/5">
-                    <span className="material-symbols-outlined text-[13px] text-primary">
+                <div className="flex items-center justify-center gap-1.5 pt-1.5 mt-1.5 border-t border-slate-100">
+                    <span className="material-symbols-outlined text-[13px] text-emerald-600">
                         verified_user
                     </span>
-                    <span className="text-[11px] text-on-surface-variant font-medium">
+                    <span className="text-[11px] text-slate-500 font-medium">
                         Free cancellation up to 4 hrs before kick-off
                     </span>
                 </div>
