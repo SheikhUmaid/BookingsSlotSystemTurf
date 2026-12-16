@@ -25,8 +25,8 @@ export default function HeroBooking() {
 
     return (
         <section className="relative mx-5 mb-6 pt-1">
+            <SnowCap className="translate-y-1" />
             <div className="relative overflow-hidden rounded-2xl border border-sky-200/20">
-                <SnowCap variant="wide" />
                 {/* Top status tag */}
                 <div className="flex items-center gap-2 rounded-t-2xl border-b border-emerald-400/20 bg-emerald-400/15 px-4 pb-2 pt-3.5">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
