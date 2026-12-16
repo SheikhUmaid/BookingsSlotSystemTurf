@@ -42,17 +42,16 @@ function pickUserSessions(bookings) {
 
 function HomePage() {
     const { isAuthenticated } = useAuth();
+    return <HomeContent key={String(isAuthenticated)} isAuthenticated={isAuthenticated} />;
+}
+
+function HomeContent({ isAuthenticated }) {
     const [userName, setUserName] = useState("");
     const [upcomingBooking, setUpcomingBooking] = useState(null);
     const [lastBooking, setLastBooking] = useState(null);
 
     useEffect(() => {
-        if (!isAuthenticated) {
-            setUserName("");
-            setUpcomingBooking(null);
-            setLastBooking(null);
-            return;
-        }
+        if (!isAuthenticated) return;
 
         let cancelled = false;
 

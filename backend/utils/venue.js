@@ -1,3 +1,4 @@
+import { depositPercent } from "./deposit.js";
 // Public turf details derived from Settings. Used by GET /api/venue so the
 // booking app can show the venue name, address and directions.
 
@@ -35,6 +36,7 @@ export function mapEmbedUrl(s) {
 export function toPublicVenue(s) {
     return {
         name: s.business_name,
+        partial_payment_percent: depositPercent(s),
         tagline: s.tagline || "",
         phone: s.contact_phone || "",
         email: s.email || "",

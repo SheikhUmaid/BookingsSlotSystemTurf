@@ -3,11 +3,8 @@ import Booking from "../models/booking.model.js";
 import razorpay from "../config/razorpay.config.js";
 import crypto from "node:crypto";
 import { recordGatewayPayment } from "../services/payments.service.js";
-
-
-const PARTIAL_PAYMENT_PERCENT = Number(
-  process.env.PARTIAL_PAYMENT_PERCENT || 30
-);
+import Setting from "../models/setting.model.js";
+import { depositPercent } from "../utils/deposit.js";
 
 export const createPaymentOrder = async (req, res) => {
   try {
@@ -25,14 +22,6 @@ export const createPaymentOrder = async (req, res) => {
       return res.status(400).json({
         message: "Payment type must be full or partial."
       });
-    }
-
-    if (
-      !Number.isFinite(PARTIAL_PAYMENT_PERCENT) ||
-      PARTIAL_PAYMENT_PERCENT <= 0 ||
-      PARTIAL_PAYMENT_PERCENT > 100
-    ) {
-      throw new Error("Invalid partial payment percentage.");
     }
 
     // 2. Find the booking belonging to the authenticated user
@@ -55,7 +44,7 @@ export const createPaymentOrder = async (req, res) => {
     }
 
     // This version creates the initial payment only.
-    if (booking.amount_paid > 0 || booking.payment_order_id) {
+    if (booking.amount_paid > 0 || booking.status !== "pending") {
       return res.status(409).json({
         message: "A payment has already been initiated for this booking."
       });
@@ -74,12 +63,15 @@ export const createPaymentOrder = async (req, res) => {
     // 5. Calculate the amount on the backend
     const totalPaise = Math.round(booking.total_payable * 100);
 
-    const amountPaise =
-      paymentType === "full"
-        ? totalPaise
-        : Math.round(
-          totalPaise * PARTIAL_PAYMENT_PERCENT / 100
-        );
+    let amountPaise = totalPaise;
+    if (paymentType === "partial") {
+      const settings = await Setting.findOne().select("allow_partial_payments").lean();
+      const percent = depositPercent(settings);
+      amountPaise = Math.round(totalPaise * percent / 100);
+      if (!percent || amountPaise >= totalPaise) {
+        return res.status(400).json({ message: "Partial payment is unavailable. Please pay in full." });
+      }
+    }
 
     // Razorpay's minimum order amount for INR is ₹1
     if (
@@ -89,6 +81,17 @@ export const createPaymentOrder = async (req, res) => {
     ) {
       return res.status(400).json({
         message: "Invalid payment amount."
+      });
+    }
+
+    // Resume only the original order while the slot is still held.
+    if (booking.payment_order_id) {
+      if (booking.payment_type !== paymentType || booking.payment_order_amount !== amountPaise) {
+        return res.status(409).json({ message: "Resume the original payment or wait for the slot hold to expire." });
+      }
+      return res.json({
+        key_id: process.env.RAZORPAY_KEY_ID, order_id: booking.payment_order_id,
+        amount: amountPaise, currency: "INR", payment_type: paymentType
       });
     }
 
@@ -104,11 +107,17 @@ export const createPaymentOrder = async (req, res) => {
     });
 
     // 7. Save the order details in MongoDB
-    booking.payment_order_id = razorpayOrder.id;
-    booking.payment_order_amount = amountPaise;
-    booking.payment_type = paymentType;
-
-    await booking.save();
+    const saved = await Booking.updateOne({
+      _id: bookingId, status: "pending", payment_order_id: null,
+      amount_paid: 0, expires_at: { $gt: new Date() }
+    }, { $set: {
+      payment_order_id: razorpayOrder.id,
+      payment_order_amount: amountPaise,
+      payment_type: paymentType
+    } });
+    if (!saved.modifiedCount) {
+      return res.status(409).json({ message: "Booking changed. Please check My Bookings." });
+    }
 
     // 8. Return checkout information to the frontend
     return res.status(201).json({
@@ -136,16 +145,13 @@ export const createPaymentOrder = async (req, res) => {
 export const razorpayWebhook = async (req, res) => {
   try {
     // 1. Read the raw request body.
-    console.log(1);
     // The route must use express.raw(), not express.json().
     const rawBody = req.body;
 
     if (!Buffer.isBuffer(rawBody)) {
-      console.log("1")
       return res.status(400).send("Raw body required.");
     }
 
-    console.log(2);
     // 2. Verify Razorpay's webhook signature
     const receivedSignature =
       req.headers["x-razorpay-signature"];
@@ -156,7 +162,6 @@ export const razorpayWebhook = async (req, res) => {
     ) {
       return res.status(400).send("Invalid signature.");
     }
-    console.log(3);
 
     const expectedSignature = crypto
       .createHmac(
@@ -176,7 +181,6 @@ export const razorpayWebhook = async (req, res) => {
       "hex"
     );
 
-    console.log(4);
     if (
       receivedBuffer.length !== expectedBuffer.length ||
       !crypto.timingSafeEqual(
@@ -184,12 +188,10 @@ export const razorpayWebhook = async (req, res) => {
         expectedBuffer
       )
     ) {
-      console.log("2")
 
       return res.status(400).send("Signature verification failed.");
     }
 
-    console.log(5);
     // 3. Parse the body only after signature verification
     const event = JSON.parse(rawBody.toString("utf8"));
 
@@ -199,7 +201,6 @@ export const razorpayWebhook = async (req, res) => {
         received: true
       });
     }
-    console.log(6);
 
     const payment = event.payload?.payment?.entity;
 
@@ -209,11 +210,9 @@ export const razorpayWebhook = async (req, res) => {
       !Number.isSafeInteger(payment.amount) ||
       payment.status !== "captured"
     ) {
-      console.log("3")
 
       return res.status(400).send("Invalid payment payload.");
     }
-    console.log(7);
 
     // 5. Find the booking associated with this Razorpay order
     const booking = await Booking.findOne({
@@ -235,31 +234,7 @@ export const razorpayWebhook = async (req, res) => {
         reconciled: false
       });
     }
-    console.log(8);
 
-
-
-
-    console.log("Payment comparison:", {
-      paymentCurrency: payment.currency,
-      paymentAmountPaise: payment.amount,
-      bookingOrderAmount: booking.payment_order_amount,
-      bookingOrderAmountType: typeof booking.payment_order_amount,
-      paymentAmountRupees: payment.amount / 100,
-      bookingTotalPayable: booking.total_payable,
-    });
-
-    if (
-      payment.currency !== "INR" ||
-      payment.amount !== booking.payment_order_amount
-    ) {
-      console.error("Payment amount/currency mismatch");
-
-      return res.status(200).json({
-        received: true,
-        reconciled: false,
-      });
-    }
     // 6. Check currency and exact amount
     if (
       payment.currency !== "INR" ||
@@ -272,7 +247,6 @@ export const razorpayWebhook = async (req, res) => {
       });
 
       // Flag for manual reconciliation; do not mark as paid.
-      console.log(9);
 
       return res.status(200).json({
         received: true,
@@ -309,7 +283,6 @@ export const razorpayWebhook = async (req, res) => {
     booking.payment_id = payment.id;
     booking.amount_paid = Math.round(((booking.amount_paid || 0) + amountPaidRupees) * 100) / 100;
 
-    console.log(10);
 
     // 9. Update booking status
     if (booking.amount_paid >= booking.total_payable) {

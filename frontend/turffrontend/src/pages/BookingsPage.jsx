@@ -8,32 +8,6 @@ import { useAuth } from "../services/auth.service";
 
 export default function BookingsPage() {
     const { isAuthenticated } = useAuth();
-    const [bookings, setBookings] = useState([]);
-    const [isLoading, setIsLoading] = useState(false);
-
-    async function handleGetBooking() {
-        setIsLoading(true);
-        try {
-            const response = await getBooking();
-            const data = response?.data;
-            setBookings(Array.isArray(data) ? data : []);
-        } catch (err) {
-            console.error("Failed to fetch bookings:", err);
-            setBookings([]);
-        } finally {
-            setIsLoading(false);
-        }
-    }
-
-    useEffect(() => {
-        if (isAuthenticated) {
-            handleGetBooking();
-        } else {
-            setBookings([]);
-            setIsLoading(false);
-        }
-    }, [isAuthenticated]);
-
     if (!isAuthenticated) {
         return (
             <div className="w-full px-5 pt-5">
@@ -44,11 +18,42 @@ export default function BookingsPage() {
                     description="Log in with your mobile number to track upcoming match slots, access QR passes, and check your turf reservation history."
                     buttonText="Sign In to View Bookings"
                     icon="calendar_month"
-                    onLoginSuccess={handleGetBooking}
                 />
             </div>
         );
     }
+
+    return <MyBookings />;
+}
+
+function MyBookings() {
+    const [bookings, setBookings] = useState([]);
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        let active = true;
+        let timer;
+        async function refresh(attempt = 0) {
+            try {
+                const { data } = await getBooking();
+                if (!active || !Array.isArray(data)) return;
+                setBookings(data);
+                // Allow a short window for the gateway capture webhook.
+                if (attempt < 5 && data.some(b => b.status === "pending" && b.source === "online")) {
+                    timer = setTimeout(() => refresh(attempt + 1), 3000);
+                }
+            } catch (error) {
+                console.error("Failed to fetch bookings:", error);
+            } finally {
+                if (active) setIsLoading(false);
+            }
+        }
+        refresh();
+        return () => {
+            active = false;
+            clearTimeout(timer);
+        };
+    }, []);
 
     return (
         <div className="w-full">

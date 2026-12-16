@@ -103,6 +103,11 @@ export default function UpcomingBooking({booking}) {
 
                     {/* Card content: consistent inner spacing */}
                     <div className="relative flex flex-col gap-4 p-4">
+                        {booking.status === "partial" && booking.total_payable != null && (
+                            <p className="text-sm text-primary">
+                                ₹{((Math.round(booking.total_payable * 100) - Math.round(booking.amount_paid * 100)) / 100).toLocaleString("en-IN")} due at venue
+                            </p>
+                        )}
                         {/* Pitch and reference */}
                         <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0 flex-1">

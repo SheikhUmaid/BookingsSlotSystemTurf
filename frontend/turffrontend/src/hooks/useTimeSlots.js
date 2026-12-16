@@ -42,7 +42,6 @@ const formatTime = (time) => {
 const formatTimeRange = (startTime, endTime) =>
     `${formatTime(startTime)} – ${formatTime(endTime)}`;
 
-const getStartHour = (time) => Number(time.split(":")[0]);
 
 const normalizeTimeSlots = (allSlots, availableSlots) => {
     const availableIds = new Set(
@@ -56,8 +55,6 @@ const normalizeTimeSlots = (allSlots, availableSlots) => {
 
         if (!config) continue;
 
-        const startHour = getStartHour(slot.start_time);
-        const endHour = getStartHour(slot.end_time);
 
         const normalizedSlot = {
             id: slot._id,

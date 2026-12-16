@@ -4,7 +4,7 @@ import axios from 'axios';
 
 // Turf backend API, e.g. https://api.yourturf.com/api (set in .env as VITE_API_URL).
 // Falls back to the local backend for development.
-export const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace(/\/+$/, "");
+export const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "/api" : "http://localhost:5000/api")).replace(/\/+$/, "");
 
 const authAPI = axios.create({
     baseURL: API_URL, withCredentials: true,
@@ -28,8 +28,6 @@ authAPI.interceptors.request.use((config) => {
     const token = localStorage.getItem('access_token');
     if (token) {
         config.headers.Authorization = `Bearer ${token}`;
-    } else {
-
     }
     return config;
 });
@@ -93,7 +91,7 @@ export const createBooking = (data) =>  {
   return authAPI.post(`/bookings/`, data)
 
 }
-export const getBooking = (data) =>  {
+export const getBooking = () =>  {
   return authAPI.get(`/bookings/`)
 
 }

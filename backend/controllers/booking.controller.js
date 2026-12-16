@@ -207,7 +207,7 @@ export const createBooking = async (req, res) => {
             pitch,
             time_slots,
             date: startDate,
-            total_payable: totalPayable,
+            total_payable: Math.round(totalPayable * 100) / 100,
             amount_paid: 0,
             payment_type: "full",
             status: "pending",
@@ -268,14 +268,12 @@ export const createBooking = async (req, res) => {
 export const getMyBookings = async (req, res) => {
     try {
         const user = req.user.id;
-        console.log(user)
         const myBookings = await Booking.find({ user ,
              status: { $in: ["pending", "partial", "paid"] },
         }).populate('time_slots service pitch').select(`
-                -user -total_payable -expires_at -payment_order_amount -createdAt -updatedAt -__v -payment_order_id
+                -user -expires_at -payment_order_amount -createdAt -updatedAt -__v -payment_order_id
             `);
 
-        console.log(myBookings)
         res.status(200).json(myBookings);
     } catch (error) {
         res.status(500).json({ message: error.message });

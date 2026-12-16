@@ -3,21 +3,26 @@ import { useMemo } from "react";
 
 export default function CheckoutBar({
     slotPrice = 1400,
-    fee = 49,
+    fee = 0,
+    depositPercent = 0,
     date = "",
     pitch = "",
     onDetailsClick,
     onProceed,
     isProcessing = false,
+    couponLoading = false,
     disabled = false,
 }) {
     const total = useMemo(() => slotPrice + fee, [slotPrice, fee]);
+
+    const totalPaise = Math.round(total * 100);
+    const deposit = Math.round(totalPaise * depositPercent / 100);
+    const canSplit = !disabled && deposit >= 100 && deposit < totalPaise;
 
     const formatPrice = (price) =>
         `₹${price.toLocaleString("en-IN")}`;
 
     return (
-        // <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#121416] border-t border-white/10 shadow-[0_-8px_24px_rgba(0,0,0,0.6)]">
         <div className="fixed bottom-[62px] left-0 right-0 z-40 bg-[#121416] border-t border-white/10 shadow-[0_-8px_24px_rgba(0,0,0,0.6)]">
             <div className="border-b border-white/10 px-4 py-2.5 max-w-xl mx-auto w-full">
                 <div className="flex items-center justify-between gap-3">
@@ -44,19 +49,32 @@ export default function CheckoutBar({
                         </p>
                     </div>
 
+                    {canSplit && (
+                        <p className="text-right text-xs text-on-surface-variant">
+                            With {depositPercent}% upfront<br />
+                            <span className="font-semibold text-white">{formatPrice((totalPaise - deposit) / 100)} at venue</span>
+                        </p>
+                    )}
+                </div>
+
+                <div className="mt-2 flex gap-2 text-xs font-bold">
+                    {canSplit && (
+                        <button
+                            type="button"
+                            onClick={() => onProceed("partial")}
+                            disabled={isProcessing || couponLoading}
+                            className="flex-1 rounded-xl border border-primary/60 text-primary hover:bg-primary/10 min-h-11 px-2 transition disabled:opacity-60"
+                        >
+                            Pay {formatPrice(deposit / 100)} now
+                        </button>
+                    )}
                     <button
                         type="button"
-                        onClick={onProceed}
-                        disabled={isProcessing || disabled}
-                        className="shrink-0 px-5 py-2.5 rounded-xl bg-primary hover:bg-[#3ec470] active:scale-95 text-on-primary font-headline-sm text-xs font-bold tracking-wide flex items-center gap-1.5 shadow-sm transition-all disabled:opacity-80 disabled:cursor-not-allowed"
+                        onClick={() => onProceed("full")}
+                        disabled={isProcessing || couponLoading || disabled}
+                        className="flex-1 rounded-xl bg-primary text-on-primary hover:bg-[#3ec470] min-h-11 px-2 transition disabled:opacity-60"
                     >
-                        <span>
-                            {disabled ? "Booking Unavailable" : isProcessing ? "Securing Slot..." : "Proceed to Payment"}
-                        </span>
-
-                        <span className="material-symbols-outlined text-[16px]">
-                            arrow_forward
-                        </span>
+                        {disabled ? "Booking unavailable" : isProcessing ? "Opening checkout..." : canSplit ? "Pay in full" : "Proceed to payment"}
                     </button>
                 </div>
 

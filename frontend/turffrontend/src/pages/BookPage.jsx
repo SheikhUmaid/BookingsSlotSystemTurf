@@ -29,7 +29,10 @@ function loadRazorpayCheckout() {
         const script = existingScript || document.createElement("script");
 
         script.onload = () => resolve();
-        script.onerror = () => reject(new Error("Unable to load Razorpay Checkout."));
+        script.onerror = () => {
+            script.remove();
+            reject(new Error("Unable to load Razorpay Checkout."));
+        };
 
         if (!existingScript) {
             script.src = RAZORPAY_CHECKOUT_URL;
@@ -47,7 +50,8 @@ export default function BookPage() {
     const { sports } = useSports();
     const { pitches, loading: pitchesLoading } = usePitches();
     const { hasFeature, bookingOpen, paymentsOpen } = useLicence();
-    const { venueName } = useVenue();
+    const pending = useRef(null);
+    const { venue, venueName } = useVenue();
     const couponsEnabled = hasFeature("coupons");
     // Coupon carried over from a home-screen promotion banner.
     const [searchParams] = useSearchParams();
@@ -59,7 +63,6 @@ export default function BookPage() {
             ? "Online payment isn't available for this venue right now. Please contact the venue to book."
             : null;
     const [selectedPitch, setSelectedPitch] = useState(null);
-    const [, setSelectedTimeSlots] = useState([]);
     const [basePrice, setBasePrice] = useState(0);
     const [price, setPrice] = useState(0)
     const [loginModalOpenState, setLoginModalOpenState] = useState(false)
@@ -82,10 +85,8 @@ export default function BookPage() {
         coupon_code: ""
     });
 
-    //TODO: on first click it doesn't add service ID (sport ID)
     const handleSportChange = (sportId) => {
         setSelectedSport(sportId);
-        setAppliedCoupon(null);
         setJsonData((prev) => ({
             ...prev,
             service: sportId,
@@ -93,8 +94,10 @@ export default function BookPage() {
     };
 
     const handlePitchChange = (pitchId) => {
+        if (pitchId === activePitch) return;
         setSelectedPitch(pitchId);
-        setSelectedTimeSlots([]);
+        setBasePrice(0);
+        setPrice(0);
         setAppliedCoupon(null);
 
         setJsonData((prev) => ({
@@ -109,8 +112,10 @@ export default function BookPage() {
     const selectedPitchDetails = pitches.find((p) => p._id === activePitch);
 
     const handleDateChange = (newDate) => {
+        if (newDate === date) return;
         setDate(newDate);
-        setSelectedTimeSlots([]);
+        setBasePrice(0);
+        setPrice(0);
         setAppliedCoupon(null);
 
         setJsonData((prev) => ({
@@ -122,7 +127,6 @@ export default function BookPage() {
     };
 
     const handleTimeSlotChange = ({ time_slots, price }) => {
-        setSelectedTimeSlots(time_slots);
         setBasePrice(price);
         setPrice(price);
         setAppliedCoupon(null);
@@ -134,7 +138,8 @@ export default function BookPage() {
         }));
     };
 
-    async function onProceed() {
+    async function onProceed(paymentType) {
+        if (isProcessing || couponLoading) return;
         if (unavailableReason) {
             toast.error(unavailableReason);
             return;
@@ -163,7 +168,7 @@ export default function BookPage() {
                 behavior: "smooth",
                 block: "center",
             });
-            toast.error("Please select atleat one time slot")
+            toast.error("Please select at least one time slot")
             return;
         }
 
@@ -178,25 +183,31 @@ export default function BookPage() {
 
             const payload = { ...jsonData, pitch: activePitch };
             if (!couponsEnabled) delete payload.coupon_code;
-            const bookingResponse = await createBooking(payload);
-            const bookingId = bookingResponse.data.booking?._id;
-
-            if (!bookingId) {
-                throw new Error("Booking was created without an ID.");
+            const selection = JSON.stringify(payload);
+            if (pending.current?.selection !== selection || Date.parse(pending.current.expires_at) <= Date.now()) {
+                const { data } = await createBooking(payload);
+                if (!data.booking?._id) throw new Error("Booking was created without an ID.");
+                pending.current = { ...data.booking, selection };
             }
 
-            const orderResponse = await createOrder({
-                bookingId,
-                paymentType: "full",
-            });
-            const order = orderResponse.data;
+            const booking = pending.current;
+            const total = Math.round(price * 100);
+            if (Math.round(booking.total_payable * 100) !== total) {
+                throw new Error("Booking price changed. Refresh to review the new total.");
+            }
+            const { data: order } = await createOrder({ bookingId: booking._id, paymentType });
+            const expected = paymentType === "partial"
+                ? Math.round(total * venue.partial_payment_percent / 100) : total;
+            if (order.amount !== expected || order.currency !== "INR") {
+                throw new Error("Payment amount changed. Refresh to review the new amount.");
+            }
             const checkout = new window.Razorpay({
                 key: order.key_id,
                 amount: order.amount,
                 currency: order.currency,
                 order_id: order.order_id,
                 name: venueName,
-                description: "Booking payment",
+                description: paymentType === "partial" ? "Booking deposit" : "Booking payment",
                 handler: () => {
                     setIsProcessing(false);
                     toast.success("Payment submitted. Your booking will update once payment is confirmed.");
@@ -213,9 +224,7 @@ export default function BookPage() {
             });
 
            
-            checkout.open()
-            // window.location.href("/bookings")
-            
+            checkout.open();
         } catch (error) {
             setIsProcessing(false);
             toast.error(
@@ -235,7 +244,7 @@ export default function BookPage() {
             }
 
             setAppliedCoupon({ code: coupon });
-            setPrice(basePrice - (basePrice * res.data.discount_percentage / 100));
+            setPrice(Math.round((basePrice - basePrice * res.data.discount_percentage / 100) * 100) / 100);
             setJsonData((prev) => ({ ...prev, coupon_code: coupon }));
         } finally {
             setCouponLoading(false);
@@ -267,12 +276,20 @@ export default function BookPage() {
             <DateSelector onDateChange={handleDateChange} />
             <div ref={timeSlotRef}>
 
-                <TimeSlotSelection date={date} pitch={activePitch} onSlotChange={(timeSlot) => {
-                    handleTimeSlotChange(timeSlot);
-                }} />
+                <TimeSlotSelection key={date + activePitch} date={date} pitch={activePitch} onSlotChange={handleTimeSlotChange} />
             </div>
 
-            <CheckoutBar disabled={Boolean(unavailableReason)} isProcessing={isProcessing} date={date} pitch={selectedPitchDetails?.name ?? "Select pitch"} slotPrice={price} fee={0} onDetailsClick={() => setShowBreakdown(true)} onProceed={() => { onProceed(); }} />
+            <CheckoutBar
+                disabled={Boolean(unavailableReason)}
+                isProcessing={isProcessing}
+                couponLoading={couponLoading}
+                date={date}
+                pitch={selectedPitchDetails?.name ?? "Select pitch"}
+                slotPrice={price}
+                depositPercent={venue?.partial_payment_percent}
+                onDetailsClick={() => setShowBreakdown(true)}
+                onProceed={onProceed}
+            />
 
 
             {couponsEnabled && (
@@ -293,9 +310,9 @@ export default function BookPage() {
 
 
 
-            <div className="h-20"></div>
+            <div className="h-44"></div>
 
-            <PriceBreakdownModal isOpen={showBreakdown} onClose={() => setShowBreakdown(false)} slotPrice={[price]} />
+            <PriceBreakdownModal isOpen={showBreakdown} onClose={() => setShowBreakdown(false)} slotPrice={price} />
 
             <LoginModal isOpen={loginModalOpenState} onClose={() => setLoginModalOpenState(false)} />
 

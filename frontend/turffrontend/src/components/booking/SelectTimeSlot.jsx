@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useTimeSlots } from "../../hooks/useTimeSlots";
 
 const MAX_SELECTED_SLOTS = 4;
@@ -9,15 +9,6 @@ export default function TimeSlotSelection({ date, pitch, onSlotChange }) {
     const { timeSlots, loading, error } = useTimeSlots(date, pitch);
 
     const sessions = timeSlots;
-
-    // Clear the selection when the selected date or pitch changes.
-    useEffect(() => {
-        setSelectedSlot([]);
-        onSlotChange?.({
-            time_slots: [],
-            price: 0,
-        });
-    }, [date, pitch]);
 
     const handleSlotSelect = (slot) => {
         if (slot.booked) return;
