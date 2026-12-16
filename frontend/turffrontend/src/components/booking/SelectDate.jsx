@@ -106,8 +106,8 @@ export default function DateSelector({ onDateChange }) {
                                 type="button"
                                 onClick={() => handleQuickDate(quickDate)}
                                 className={`quick-pill px-2.5 py-1 rounded-md text-[11px] transition-colors active:scale-95 ${isActive
-                                        ? "active font-semibold bg-slate-900 text-white border border-slate-900 shadow-xs"
-                                        : "font-medium bg-white text-slate-600 hover:text-slate-900 border border-slate-200"
+                                        ? "active font-semibold bg-surface-container-highest text-white border border-white/10 shadow-sm"
+                                        : "font-medium bg-surface-container-low text-on-surface-variant hover:text-white border border-white/5"
                                     }`}
                             >
                                 {quickDate.label}
@@ -129,14 +129,14 @@ export default function DateSelector({ onDateChange }) {
                             onClick={() => handleDateSelect(date)}
                             aria-pressed={isSelected}
                             className={`date-chip flex-shrink-0 w-14 py-2 flex flex-col items-center rounded-xl transition-all active:scale-95 ${isSelected
-                                    ? "active bg-emerald-600 text-white border-2 border-emerald-600 shadow-md shadow-emerald-600/20"
-                                    : "bg-white border border-slate-200 hover:border-slate-300 text-slate-900 shadow-xs"
+                                    ? "active bg-primary text-on-primary border-2 border-primary shadow-sm"
+                                    : "bg-surface-container-low border border-white/10 hover:border-white/20 text-on-surface"
                                 }`}
                         >
                             <span
                                 className={`font-label-caps text-[10px] uppercase ${isSelected
-                                        ? "font-bold text-emerald-50"
-                                        : "text-slate-500"
+                                        ? "font-bold text-on-primary"
+                                        : "text-on-surface-variant"
                                     }`}
                             >
                                 {date.day}
@@ -144,8 +144,8 @@ export default function DateSelector({ onDateChange }) {
 
                             <span
                                 className={`font-headline-sm text-base ${isSelected
-                                        ? "font-black text-white"
-                                        : "font-bold text-slate-900"
+                                        ? "font-black text-on-primary"
+                                        : "font-bold text-white"
                                     }`}
                             >
                                 {date.date}
@@ -153,12 +153,12 @@ export default function DateSelector({ onDateChange }) {
 
                             <span
                                 className={`text-[9px] mt-0.5 ${isSelected
-                                        ? "font-bold text-emerald-50"
+                                        ? "font-bold text-on-primary"
                                         : date.label === "Today"
-                                            ? "font-semibold text-emerald-700"
+                                            ? "font-semibold text-primary"
                                             : date.label === "Prime"
-                                                ? "text-emerald-700 font-medium"
-                                                : "text-slate-500"
+                                                ? "text-primary font-medium"
+                                                : "text-on-surface-variant"
                                     }`}
                             >
                                 {isSelected ? "Active" : date.label}

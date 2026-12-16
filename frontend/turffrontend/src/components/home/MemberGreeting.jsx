@@ -16,17 +16,17 @@ export default function MemberGreeting({ name }) {
 
     return (
         <section className="px-5 pb-3">
-            <p className="mb-1 font-['Space_Grotesk'] text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+            <p className="mb-1 font-['Space_Grotesk'] text-[10px] font-semibold uppercase tracking-[0.2em] text-on-surface-variant">
                 {venueName} • Player Portal
             </p>
 
             <div className="flex items-center justify-between gap-3">
-                <h2 className="font-['Space_Grotesk'] text-[20px] font-bold leading-tight tracking-tight text-slate-900">
+                <h2 className="font-['Space_Grotesk'] text-[20px] font-bold leading-tight tracking-tight text-white">
                     {getGreeting()}, {displayName}.
                 </h2>
 
                 {isAuthenticated && (
-                    <span className="flex shrink-0 items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-['Space_Grotesk'] text-[9px] font-bold uppercase tracking-widest text-emerald-700">
+                    <span className="flex shrink-0 items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-0.5 font-['Space_Grotesk'] text-[9px] font-bold uppercase tracking-widest text-emerald-400">
                         <span className="material-symbols-outlined text-[11px]">
                             verified
                         </span>

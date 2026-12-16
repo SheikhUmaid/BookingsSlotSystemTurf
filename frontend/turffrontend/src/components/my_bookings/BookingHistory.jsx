@@ -5,25 +5,25 @@ function HistoryBookingCard({ booking }) {
 
 
     return (
-        <article className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+        <article className="flex min-w-0 items-center justify-between gap-3 rounded-xl bg-surface-container p-4 shadow-md">
             {/* Sport icon and booking details */}
             <div className="flex min-w-0 flex-1 items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-container-highest text-on-surface-variant">
                     <SportIcon icon={booking.service?.icon} className="text-xl" />
                 </div>
 
                 <div className="flex min-w-0 flex-col gap-1">
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-slate-900">
+                        <span className="text-sm font-semibold text-on-surface">
                             {booking.service.name}
                         </span>
 
-                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wide text-slate-600">
+                        <span className="rounded bg-surface-container-low px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-on-surface-variant">
                             {dateFormatter(booking.date)}
                         </span>
                     </div>
 
-                    <span className="text-xs leading-relaxed text-slate-500">
+                    <span className="text-xs leading-relaxed text-on-surface-variant">
                         {booking.time_slots[0].start_time} • {booking.pitch?.name ?? booking.service.description}
                     </span>
                 </div>
@@ -31,14 +31,14 @@ function HistoryBookingCard({ booking }) {
 
             {/* Status and price */}
             <div className="flex shrink-0 flex-col items-end gap-2">
-                <span className="flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-emerald-700">
+                <span className="flex items-center gap-1 rounded bg-surface-container-highest px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-primary">
                     <span className="material-symbols-outlined text-xs">
                         check_circle
                     </span>
                     {booking.status}
                 </span>
 
-                <span className="text-xs font-semibold text-slate-700">
+                <span className="text-xs font-medium text-on-surface-variant">
                     ₹{booking.amount_paid.toLocaleString("en-IN")}
                 </span>
             </div>

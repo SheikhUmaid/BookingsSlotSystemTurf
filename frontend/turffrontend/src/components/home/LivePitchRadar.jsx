@@ -27,27 +27,27 @@ function PitchCard({ pitch, availability }) {
     const isAvailable = openCount === null ? true : openCount > 0;
 
     return (
-        <div className="relative rounded-xl border border-sky-200 bg-white p-4 pt-5 shadow-sm shadow-slate-900/5">
+        <div className="relative rounded-xl border border-sky-200/20 bg-surface-container p-4 pt-5">
             <SnowCap variant="wide" />
             {/* Header row */}
             <div className="mb-3 flex items-start justify-between gap-3">
                 <div className="flex items-start gap-2 min-w-0">
                     <span
                         className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-                            isAvailable ? "bg-emerald-500" : "bg-red-500"
+                            isAvailable ? "bg-emerald-400" : "bg-red-400"
                         }`}
                     />
                     <div className="min-w-0">
-                        <p className="font-['Space_Grotesk'] text-[14px] font-semibold text-slate-900 leading-snug">
+                        <p className="font-['Space_Grotesk'] text-[14px] font-semibold text-white leading-snug">
                             {pitch.name}
                             {pitch.size && (
-                                <span className="ml-1.5 font-['Hanken_Grotesk'] text-[11px] font-normal text-slate-500">
+                                <span className="ml-1.5 font-['Hanken_Grotesk'] text-[11px] font-normal text-on-surface-variant">
                                     ({pitch.size})
                                 </span>
                             )}
                         </p>
                         {pitch.description && (
-                            <p className="font-['Hanken_Grotesk'] text-[11px] text-slate-500 leading-relaxed">
+                            <p className="font-['Hanken_Grotesk'] text-[11px] text-on-surface-variant leading-relaxed">
                                 {pitch.description}
                             </p>
                         )}
@@ -58,8 +58,8 @@ function PitchCard({ pitch, availability }) {
                     <span
                         className={`shrink-0 rounded-md px-2 py-0.5 font-['Space_Grotesk'] text-[10px] font-bold uppercase tracking-wide ${
                             isAvailable
-                                ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
-                                : "border border-red-200 bg-red-50 text-red-700"
+                                ? "border border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-400"
+                                : "border border-red-400/20 bg-red-400/[0.08] text-red-300"
                         }`}
                     >
                         {isAvailable ? `${openCount} Open` : "Full Today"}
@@ -70,22 +70,22 @@ function PitchCard({ pitch, availability }) {
             {/* Next slot + action */}
             <div className="flex items-center justify-between gap-2">
                 {nextSlot ? (
-                    <div className="flex items-center gap-1.5 text-slate-500">
+                    <div className="flex items-center gap-1.5 text-on-surface-variant">
                         <Clock size={13} strokeWidth={1.8} />
                         <span className="font-['Hanken_Grotesk'] text-xs">
                             Next open:{" "}
-                            <span className="font-semibold text-slate-900">{nextSlot}</span>
+                            <span className="font-semibold text-white">{nextSlot}</span>
                         </span>
                     </div>
                 ) : (
-                    <div className="font-['Hanken_Grotesk'] text-xs text-slate-500">
+                    <div className="font-['Hanken_Grotesk'] text-xs text-on-surface-variant">
                         {openCount === 0 ? "No slots left today" : "Check schedule"}
                     </div>
                 )}
 
                 <Link
                     to="/book"
-                    className="flex items-center justify-center gap-1 rounded-lg bg-emerald-50 px-3 py-1.5 font-['Space_Grotesk'] text-[10px] font-bold uppercase tracking-wide text-emerald-700 transition hover:bg-emerald-100"
+                    className="flex items-center justify-center gap-1 rounded-lg bg-surface-container-high px-3 py-1.5 font-['Space_Grotesk'] text-[10px] font-bold uppercase tracking-wide text-emerald-400 transition hover:bg-surface-container-highest"
                 >
                     Book Slot
                 </Link>
@@ -141,14 +141,14 @@ export default function LivePitchRadar() {
             {/* Section header */}
             <div className="mb-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                    <span className="font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-widest text-slate-600">
+                    <span className="font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-widest text-[#bccac0]">
                         Today&apos;s Pitch Availability
                     </span>
-                    <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
                 </div>
                 <Link
                     to="/book"
-                    className="font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-wider text-emerald-700 hover:underline"
+                    className="font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-wider text-emerald-400 hover:underline"
                 >
                     View Slots
                 </Link>
@@ -156,22 +156,22 @@ export default function LivePitchRadar() {
 
             {loading ? (
                 <div className="flex flex-col gap-3">
-                    <div className="h-24 animate-pulse rounded-xl border border-slate-200 bg-white" />
+                    <div className="h-24 animate-pulse rounded-xl border border-white/[0.06] bg-surface-container" />
                 </div>
             ) : list.length === 0 ? (
-                <div className="relative flex items-center justify-between gap-3 rounded-xl border border-sky-200 bg-white p-4 pt-5 shadow-sm shadow-slate-900/5">
+                <div className="relative flex items-center justify-between gap-3 rounded-xl border border-sky-200/20 bg-surface-container p-4 pt-5">
                     <SnowCap variant="wide" />
                     <div>
-                        <p className="font-['Space_Grotesk'] text-[14px] font-semibold text-slate-900">
+                        <p className="font-['Space_Grotesk'] text-[14px] font-semibold text-white">
                             Check Today&apos;s Open Slots
                         </p>
-                        <p className="font-['Hanken_Grotesk'] text-[11px] text-slate-500">
+                        <p className="font-['Hanken_Grotesk'] text-[11px] text-on-surface-variant">
                             Pick your sport, pitch, and preferred time slot.
                         </p>
                     </div>
                     <Link
                         to="/book"
-                        className="shrink-0 rounded-lg bg-emerald-50 px-3 py-1.5 font-['Space_Grotesk'] text-[10px] font-bold uppercase tracking-wide text-emerald-700 transition hover:bg-emerald-100"
+                        className="shrink-0 rounded-lg bg-surface-container-high px-3 py-1.5 font-['Space_Grotesk'] text-[10px] font-bold uppercase tracking-wide text-emerald-400 transition hover:bg-surface-container-highest"
                     >
                         Book Slot
                     </Link>

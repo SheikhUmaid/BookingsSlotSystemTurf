@@ -19,7 +19,7 @@ export default function VenueInfo() {
     return (
         <section className="px-5 mb-6">
             <div className="mb-3 flex items-center justify-between">
-                <span className="font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-widest text-slate-600">
+                <span className="font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-widest text-[#bccac0]">
                     Venue Details
                 </span>
                 {directionsUrl && (
@@ -27,39 +27,39 @@ export default function VenueInfo() {
                         href={directionsUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-wider text-emerald-700 hover:underline"
+                        className="font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-wider text-emerald-400 hover:underline"
                     >
                         Get Directions
                     </a>
                 )}
             </div>
 
-            <div className="relative space-y-2.5 rounded-xl border border-sky-200 bg-white p-4 pt-5 shadow-sm shadow-slate-900/5">
+            <div className="relative space-y-2.5 rounded-xl border border-sky-200/20 bg-surface-container p-4 pt-5">
                 <SnowCap variant="wide" />
-                <p className="font-['Space_Grotesk'] text-sm font-bold text-slate-900">
+                <p className="font-['Space_Grotesk'] text-sm font-bold text-white">
                     {venueName}
                 </p>
 
                 {address && (
-                    <div className="flex items-start gap-2 text-xs text-slate-600">
-                        <MapPin size={14} className="mt-0.5 shrink-0 text-emerald-600" />
+                    <div className="flex items-start gap-2 text-xs text-on-surface-variant">
+                        <MapPin size={14} className="mt-0.5 shrink-0 text-emerald-400" />
                         <span className="font-['Hanken_Grotesk'] leading-relaxed">{address}</span>
                     </div>
                 )}
 
                 {hours && (
-                    <div className="flex items-center gap-2 text-xs text-slate-600">
-                        <Clock size={14} className="shrink-0 text-emerald-600" />
+                    <div className="flex items-center gap-2 text-xs text-on-surface-variant">
+                        <Clock size={14} className="shrink-0 text-emerald-400" />
                         <span className="font-['Hanken_Grotesk']">{hours}</span>
                     </div>
                 )}
 
                 {phone && (
-                    <div className="flex items-center gap-2 text-xs text-slate-600">
-                        <Phone size={14} className="shrink-0 text-emerald-600" />
+                    <div className="flex items-center gap-2 text-xs text-on-surface-variant">
+                        <Phone size={14} className="shrink-0 text-emerald-400" />
                         <a
                             href={`tel:${phone}`}
-                            className="font-['Hanken_Grotesk'] hover:text-slate-900"
+                            className="font-['Hanken_Grotesk'] hover:text-white"
                         >
                             {phone}
                         </a>

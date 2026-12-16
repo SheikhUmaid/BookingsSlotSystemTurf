@@ -72,7 +72,7 @@ export default function UpcomingBooking({booking}) {
                 </div>
 
                 {/* Main booking card */}
-                <article className="relative w-full min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md shadow-slate-900/5">
+                <article className="relative w-full min-w-0 overflow-hidden rounded-xl bg-surface-container shadow-xl">
                     {/* Turf image */}
                     <div
                         className="relative h-36 w-full bg-cover bg-center"
@@ -80,22 +80,22 @@ export default function UpcomingBooking({booking}) {
                             backgroundImage: `url("${'https://lh3.googleusercontent.com/aida-public/AB6AXuCd7-AZ52XPVXBpoSexcVVphhCQhIPv4i32Qm3Xu7bgh9eT_q_jC_gBlZiK_ov5m3cnfjoGQey1wj0IEKFKGTyxbXxJiCFkQuQ_5B4kVWUPPAqht86K6xgzadjNGJyPj6FgLHoGmkHS1WqcF-VikQUBt-wb68OnIZSIFZCOL6laZ_evfxufqjkBp51m_TgROLb22aotILp43wOS609xAiuYTDeEG6quYyUtlVqCoVV8TQiflydaR90LBw'}")`,
                         }}
                     >
-                        <div className="absolute inset-0 bg-linear-to-t from-white via-slate-900/35 to-slate-900/20" />
+                        <div className="absolute inset-0 bg-linear-to-t from-surface-container via-surface-container/60 to-transparent" />
 
                         {/* Status and sport */}
                         <div className="absolute top-3 left-3 right-3 flex items-start justify-between gap-2">
                             <div className="flex flex-wrap items-center gap-2 min-w-0">
-                                <span className="inline-flex items-center gap-1.5 rounded-md bg-white/95 px-2.5 py-2 text-xs font-semibold uppercase tracking-wide text-emerald-700 shadow-xs">
-                                    <span className="h-2 w-2 rounded-full bg-emerald-600" />
+                                <span className="inline-flex items-center gap-1.5 rounded-md bg-surface-container-lowest/90 px-2.5 py-2 text-xs uppercase tracking-wide text-primary">
+                                    <span className="h-2 w-2 rounded-full bg-primary" />
                                     {booking.status.toUpperCase()}
                                 </span>
 
-                                <span className="rounded-md bg-white/95 px-2.5 py-2 text-xs font-semibold uppercase tracking-wide text-slate-900 shadow-xs">
+                                <span className="rounded-md bg-surface-container-lowest/90 px-2.5 py-2 text-xs uppercase tracking-wide text-on-surface">
                                     {booking.service.name}
                                 </span>
                             </div>
 
-                            <span className="shrink-0 rounded-md bg-white/95 px-2.5 py-2 text-sm font-bold text-slate-900 shadow-xs">
+                            <span className="shrink-0 rounded-md bg-surface-container-lowest/90 px-2.5 py-2 text-sm font-medium text-on-surface">
                                 ₹{booking.amount_paid.toLocaleString("en-IN")}
                             </span>
                         </div>
@@ -133,9 +133,9 @@ export default function UpcomingBooking({booking}) {
                         </div>
 
                         {/* Date and time */}
-                        <div className="grid grid-cols-2 sm:grid-cols-2 gap-3 rounded-lg border border-slate-100 bg-slate-50 p-3">
+                        <div className="grid grid-cols-2 sm:grid-cols-2 gap-3 rounded-lg bg-surface-container-low p-3">
                             <div className="flex items-center gap-3 min-w-0">
-                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white border border-slate-200 text-emerald-600">
+                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-container-highest text-primary">
                                     <span className="material-symbols-outlined text-xl">
                                         calendar_month
                                     </span>
@@ -152,7 +152,7 @@ export default function UpcomingBooking({booking}) {
                             </div>
 
                             <div className="flex items-center gap-3 min-w-0">
-                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white border border-slate-200 text-emerald-600">
+                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-container-highest text-primary">
                                     <span className="material-symbols-outlined text-xl">
                                         schedule
                                     </span>
@@ -173,7 +173,7 @@ export default function UpcomingBooking({booking}) {
                         <button
                             type="button"
                             onClick={() => setShowQR(true)}
-                            className="flex w-full min-w-0 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-3 py-3 text-white shadow-sm transition-colors hover:bg-emerald-700 active:scale-[0.99]"
+                            className="flex w-full min-w-0 items-center justify-center gap-2 rounded-lg bg-primary px-3 py-3 text-on-primary transition-colors hover:bg-primary-container active:scale-[0.99]"
                         >
                             <span
                                 className="material-symbols-outlined text-xl"
@@ -181,7 +181,7 @@ export default function UpcomingBooking({booking}) {
                             >
                                 qr_code_2
                             </span>
-                            <span className="text-sm font-semibold uppercase tracking-wide">
+                            <span className="text-sm font-medium uppercase tracking-wide">
                                 View Ticket / QR Pass
                             </span>
                         </button>
@@ -191,12 +191,12 @@ export default function UpcomingBooking({booking}) {
                             <button
                                 type="button"
                                 onClick={openDirections}
-                                className="flex min-w-0 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2 py-3 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                                className="flex min-w-0 items-center justify-center gap-2 rounded-lg bg-surface-container-high px-2 py-3 text-on-surface transition-colors hover:bg-surface-bright"
                             >
-                                <span className="material-symbols-outlined text-lg text-emerald-600">
+                                <span className="material-symbols-outlined text-lg text-primary">
                                     near_me
                                 </span>
-                                <span className="text-xs font-medium uppercase tracking-wide">
+                                <span className="text-xs uppercase tracking-wide">
                                     Directions
                                 </span>
                             </button>
@@ -204,12 +204,12 @@ export default function UpcomingBooking({booking}) {
                             <button
                                 type="button"
                                 onClick={shareBooking}
-                                className="flex min-w-0 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2 py-3 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                                className="flex min-w-0 items-center justify-center gap-2 rounded-lg bg-surface-container-high px-2 py-3 text-on-surface transition-colors hover:bg-surface-bright"
                             >
-                                <span className="material-symbols-outlined text-lg text-emerald-600">
+                                <span className="material-symbols-outlined text-lg text-primary">
                                     ios_share
                                 </span>
-                                <span className="text-xs font-medium uppercase tracking-wide">
+                                <span className="text-xs uppercase tracking-wide">
                                     Share Squad
                                 </span>
                             </button>

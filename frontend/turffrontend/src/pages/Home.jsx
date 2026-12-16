@@ -74,7 +74,7 @@ function HomePage() {
     }, [isAuthenticated]);
 
     return (
-        <div className="relative w-full min-h-screen bg-surface">
+        <div className="relative w-full min-h-screen bg-[#0b0d0e]">
             <SnowfallOverlay />
             <HomeHeader />
             <MemberGreeting name={userName} />

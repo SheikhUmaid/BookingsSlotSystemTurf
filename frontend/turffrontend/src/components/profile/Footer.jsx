@@ -33,7 +33,7 @@ export default function ProfileFooter({ onLogout }) {
                     type="button"
                     onClick={handleLogout}
                     disabled={isLoggingOut}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 py-3 font-['Space_Grotesk'] text-sm font-semibold text-red-700 transition-colors hover:bg-red-600 hover:text-white disabled:opacity-60"
+                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-surface-container py-3 font-['Space_Grotesk'] text-sm font-medium text-[#ffb4ab] transition-colors hover:bg-[#93000a] hover:text-[#ffdad6] disabled:opacity-60"
                 >
                     <span
                         className={`material-symbols-outlined text-[18px] ${isLoggingOut ? "animate-spin" : ""
@@ -49,13 +49,13 @@ export default function ProfileFooter({ onLogout }) {
             <BuiltByZinth className="mt-6 w-full" />
 
             <div className="mt-4 flex flex-col items-center gap-1 text-center">
-                <div className="flex flex-wrap items-center justify-center gap-2 font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-widest text-slate-600">
+                <div className="flex flex-wrap items-center justify-center gap-2 font-['Space_Grotesk'] text-[11px] font-semibold uppercase tracking-widest text-[#bccac0]">
                     <span>Zinth Labs Pvt Ltd</span>
-                    <span className="h-1 w-1 rounded-full bg-slate-400" />
+                    <span className="h-1 w-1 rounded-full bg-[#87948b]" />
                     <span>Arena Operating System</span>
                 </div>
 
-                <span className="font-['Space_Grotesk'] text-[11px] text-slate-500">
+                <span className="font-['Space_Grotesk'] text-[11px] text-[#87948b]">
                     Build v2.4.1 (Clean Sheet Release)
                 </span>
             </div>

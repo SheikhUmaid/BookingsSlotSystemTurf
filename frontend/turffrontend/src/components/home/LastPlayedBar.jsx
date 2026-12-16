@@ -15,10 +15,10 @@ export default function LastPlayedBar({ booking }) {
 
     return (
         <section className="mx-5 mb-4 pt-1">
-            <div className="relative flex items-center justify-between gap-3 rounded-xl border border-sky-200 bg-white px-4 pb-3 pt-4 shadow-sm shadow-slate-900/5">
+            <div className="relative flex items-center justify-between gap-3 rounded-xl border border-sky-200/20 bg-surface-container px-4 pb-3 pt-4">
                 <SnowCap variant="wide" />
                 {/* Clock icon */}
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center text-slate-500">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center text-on-surface-variant">
                     <span className="material-symbols-outlined text-[18px]">
                         history
                     </span>
@@ -26,10 +26,10 @@ export default function LastPlayedBar({ booking }) {
 
                 {/* Session info */}
                 <div className="min-w-0 flex-1">
-                    <p className="font-['Space_Grotesk'] text-[9px] font-semibold uppercase tracking-widest text-slate-500">
+                    <p className="font-['Space_Grotesk'] text-[9px] font-semibold uppercase tracking-widest text-on-surface-variant">
                         Last Played {when}
                     </p>
-                    <p className="truncate font-['Hanken_Grotesk'] text-xs font-semibold text-slate-900">
+                    <p className="truncate font-['Hanken_Grotesk'] text-xs font-medium text-white">
                         {description}
                     </p>
                 </div>
@@ -37,7 +37,7 @@ export default function LastPlayedBar({ booking }) {
                 {/* Rebook button */}
                 <Link
                     to="/book"
-                    className="flex shrink-0 items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 font-['Space_Grotesk'] text-[10px] font-bold uppercase tracking-wider text-emerald-700 transition hover:bg-emerald-100"
+                    className="flex shrink-0 items-center gap-1 rounded-lg border border-white/[0.09] px-2.5 py-1.5 font-['Space_Grotesk'] text-[10px] font-bold uppercase tracking-wider text-emerald-400 transition hover:border-emerald-400/30 hover:bg-emerald-400/[0.06]"
                 >
                     <RotateCcw size={12} strokeWidth={2} />
                     Rebook

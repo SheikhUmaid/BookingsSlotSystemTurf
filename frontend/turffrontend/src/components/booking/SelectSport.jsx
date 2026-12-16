@@ -32,22 +32,22 @@ export default function SportSelection({ sports, handleSportChange, selectedSpor
                             onClick={() => handleSportChange(sport._id)}
                             aria-pressed={isSelected}
                             className={`sport-btn group relative p-3 rounded-xl text-left transition-all ${isSelected
-                                    ? 'bg-emerald-50 border-2 border-emerald-600 text-slate-900 shadow-sm'
-                                    : 'bg-white border border-slate-200 text-slate-700 shadow-xs hover:border-slate-300'
+                                    ? 'bg-surface-container-high border-2 border-primary text-white'
+                                    : 'bg-surface-container-low border border-white/10 text-on-surface-variant hover:border-white/20 hover:text-white'
                                 }`}
                         >
                             <div className="flex items-center justify-between mb-1.5">
                                 <div
                                     className={`w-8 h-8 rounded-lg flex items-center justify-center ${isSelected
-                                            ? 'bg-emerald-600/15 text-emerald-700'
-                                            : 'bg-slate-100 text-slate-500 group-hover:text-slate-900'
+                                            ? 'bg-primary/20 text-primary'
+                                            : 'bg-surface-container-highest text-on-surface-variant group-hover:text-white'
                                         }`}
                                 >
                                     <SportIcon icon={sport.icon} className="text-[20px]" />
                                 </div>
 
                                 <div
-                                    className={`selected-badge w-5 h-5 rounded-full bg-emerald-600 items-center justify-center text-white check-pop ${isSelected ? 'flex' : 'hidden'
+                                    className={`selected-badge w-5 h-5 rounded-full bg-primary items-center justify-center text-on-primary check-pop ${isSelected ? 'flex' : 'hidden'
                                         }`}
                                 >
                                     <span className="material-symbols-outlined text-[14px] font-bold">
@@ -56,11 +56,11 @@ export default function SportSelection({ sports, handleSportChange, selectedSpor
                                 </div>
                             </div>
 
-                            <p className="font-headline-sm text-sm font-bold text-slate-900 tracking-wide">
+                            <p className="font-headline-sm text-sm font-bold text-white tracking-wide">
                                 {sport.name}
                             </p>
 
-                            <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
+                            <p className="text-[11px] text-on-surface-variant mt-0.5 line-clamp-1">
                                 {sport.description}
                             </p>
                         </button>

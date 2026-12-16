@@ -13,7 +13,7 @@ export default function BottomNavbar() {
     return (
         <nav
             aria-label="Bottom navigation"
-            className="fixed bottom-0 left-1/2 z-50 w-full -translate-x-1/2 border-t border-slate-200 bg-white/95 py-2 backdrop-blur-md shadow-[0_-6px_24px_rgba(15,23,42,0.06)]"
+            className="fixed bottom-0 left-1/2 z-50 w-[calc(100%)]  -translate-x-1/2  border border-white/10 bg-[#111315]  py-2 shadow-[0_8px_32px_rgba(0,0,0,0.35)]"
         >
             <div className="flex items-center justify-between">
                 {navItems.map(({ label, path, icon: Icon }) => (
@@ -23,8 +23,8 @@ export default function BottomNavbar() {
                         end={path === "/"}
                         className={({ isActive }) =>
                             `flex min-w-[65px] flex-col items-center justify-center gap-1 rounded-xl px-2 py-1 transition-colors ${isActive
-                                ? "text-emerald-600"
-                                : "text-slate-500 hover:text-slate-900"
+                                ? "text-[#39e58c]"
+                                : "text-[#a1a1aa] hover:text-white"
                             }`
                         }
                     >

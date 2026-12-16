@@ -58,13 +58,13 @@ export default function BookingsPage() {
                 </p>
             ) : bookings.length === 0 ? (
                 <div className="px-5 pt-5">
-                    <section className="w-full rounded-xl border border-slate-200 bg-surface-container p-6 text-center shadow-sm">
-                        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-600">
+                    <section className="w-full rounded-xl border border-white/[0.08] bg-surface-container p-6 text-center shadow-sm">
+                        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/20 bg-surface-container-low text-emerald-400">
                             <span className="material-symbols-outlined text-[28px]">
                                 event_busy
                             </span>
                         </div>
-                        <h3 className="font-['Space_Grotesk'] text-lg font-bold text-slate-900">
+                        <h3 className="font-['Space_Grotesk'] text-lg font-bold text-white">
                             No Bookings Found
                         </h3>
                         <p className="mt-1.5 font-['Hanken_Grotesk'] text-sm text-on-surface-variant">
@@ -72,7 +72,7 @@ export default function BookingsPage() {
                         </p>
                         <Link
                             to="/book"
-                            className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 font-['Space_Grotesk'] text-xs font-bold uppercase tracking-wider text-white transition hover:bg-emerald-700 shadow-md shadow-emerald-600/20"
+                            className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-400 px-5 py-3 font-['Space_Grotesk'] text-xs font-bold uppercase tracking-wider text-[#052e16] transition hover:bg-emerald-300 shadow-lg shadow-emerald-400/10"
                         >
                             <span>Book a Slot Now</span>
                             <span className="material-symbols-outlined text-[16px]">

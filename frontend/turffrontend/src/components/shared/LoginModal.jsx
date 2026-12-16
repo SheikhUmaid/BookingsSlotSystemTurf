@@ -148,7 +148,7 @@ export default function LoginModal({
 
     return (
         <div
-            className="fixed inset-0 z-100 flex items-end justify-center bg-slate-900/45 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+            className="fixed inset-0 z-100 flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
             onMouseDown={(event) => {
                 if (event.target === event.currentTarget && !loading) {
                     onClose?.();
@@ -159,12 +159,12 @@ export default function LoginModal({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="phone-login-title"
-                className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[28px] border border-slate-200 bg-white text-slate-900 shadow-2xl sm:rounded-3xl"
+                className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[28px] border border-white/9 bg-surface text-on-surface shadow-2xl sm:rounded-3xl"
             >
                 {/* Modal header */}
-                <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-7">
+                <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-4 sm:px-7">
                     <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/8 text-emerald-400">
                             <svg
                                 viewBox="0 0 24 24"
                                 fill="none"
@@ -179,10 +179,10 @@ export default function LoginModal({
                         </div>
 
                         <div>
-                            <p className="font-['Barlow_Condensed'] text-[20px] font-bold uppercase leading-none tracking-wide text-slate-900">
+                            <p className="font-['Barlow_Condensed'] text-[20px] font-bold uppercase leading-none tracking-wide text-white">
                                 {venueName}
                             </p>
-                            <p className="mt-0.5 text-xs text-slate-500">
+                            <p className="mt-0.5 text-xs text-on-surface-variant">
                                 Secure sign in
                             </p>
                         </div>
@@ -193,7 +193,7 @@ export default function LoginModal({
                         onClick={onClose}
                         disabled={loading}
                         aria-label="Close login"
-                        className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-40"
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-white/8 text-on-surface-variant transition hover:border-white/20 hover:bg-white/5 hover:text-white disabled:opacity-40"
                     >
                         <svg
                             viewBox="0 0 24 24"
@@ -211,7 +211,7 @@ export default function LoginModal({
                 <div className="px-5 pb-6 pt-7 sm:px-7 sm:pb-7 sm:pt-8">
                     {/* Intro */}
                     <div className="mb-7">
-                        <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-600">
+                        <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/20 bg-surface-container-low text-emerald-400">
                             {step === "phone" ? (
                                 <svg
                                     viewBox="0 0 24 24"
@@ -242,12 +242,12 @@ export default function LoginModal({
 
                         <h2
                             id="phone-login-title"
-                            className="text-[27px] font-bold leading-tight tracking-[-0.045em] text-slate-900 sm:text-3xl"
+                            className="text-[27px] font-bold leading-tight tracking-[-0.045em] text-white sm:text-3xl"
                         >
                             {step === "phone" ? "Welcome back." : "Check your phone."}
                         </h2>
 
-                        <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
+                        <p className="mt-2 max-w-sm text-sm leading-6 text-on-surface-variant">
                             {step === "phone"
                                 ? "Enter your mobile number to continue to your bookings."
                                 : "We've sent a one-time verification code to your mobile number."}
@@ -257,13 +257,14 @@ export default function LoginModal({
                     {/* Step indicator */}
                     <div className="mb-6 flex items-center gap-2">
                         <div
-                            className="h-1 flex-1 rounded-full bg-emerald-600"
-                        />
-                        <div
-                            className={`h-1 flex-1 rounded-full transition-colors ${step === "otp" ? "bg-emerald-600" : "bg-slate-200"
+                            className={`h-1 flex-1 rounded-full ${step === "phone" ? "bg-emerald-400" : "bg-emerald-400"
                                 }`}
                         />
-                        <span className="ml-1 text-[10px] font-medium uppercase tracking-wider text-slate-500">
+                        <div
+                            className={`h-1 flex-1 rounded-full transition-colors ${step === "otp" ? "bg-emerald-400" : "bg-surface-container-high"
+                                }`}
+                        />
+                        <span className="ml-1 text-[10px] font-medium uppercase tracking-wider text-on-surface-variant">
                             {step === "phone" ? "Step 1 of 2" : "Step 2 of 2"}
                         </span>
                     </div>
@@ -272,13 +273,13 @@ export default function LoginModal({
                         <form onSubmit={handleSendOtp}>
                             <label
                                 htmlFor="login-phone"
-                                className="mb-2 block text-xs font-semibold text-slate-700"
+                                className="mb-2 block text-xs font-semibold text-[#cbd5ce]"
                             >
                                 Mobile number
                             </label>
 
-                            <div className="flex h-14.5 items-center overflow-hidden rounded-xl border border-slate-300 bg-slate-50 transition focus-within:border-emerald-600 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-600/15">
-                                <span className="flex h-full items-center gap-2 border-r border-slate-200 px-3.5 text-sm font-semibold text-slate-900 sm:px-4">
+                            <div className="flex h-14.5 items-center overflow-hidden rounded-xl border border-white/12 bg-surface-container-low transition focus-within:border-emerald-400/70 focus-within:ring-2 focus-within:ring-emerald-400/10">
+                                <span className="flex h-full items-center gap-2 border-r border-white/9 px-3.5 text-sm font-semibold text-white sm:px-4">
                                     <span className="text-base">🇮🇳</span>
                                     +91
                                 </span>
@@ -294,20 +295,20 @@ export default function LoginModal({
                                     onChange={handlePhoneChange}
                                     maxLength={10}
                                     aria-describedby={error ? "login-error" : "phone-hint"}
-                                    className="h-full min-w-0 flex-1 border-0 bg-transparent px-3 text-base tracking-wide text-slate-900 outline-none placeholder:text-slate-400 focus:ring-0 sm:px-4"
+                                    className="h-full min-w-0 flex-1 border-0 bg-transparent px-3 text-base tracking-wide text-white outline-none placeholder:text-[#65736c] focus:ring-0 sm:px-4"
                                 />
                             </div>
 
                             <p
                                 id="phone-hint"
-                                className="mt-3 flex items-center gap-2 text-xs leading-5 text-slate-500"
+                                className="mt-3 flex items-center gap-2 text-xs leading-5 text-[#899991]"
                             >
                                 <svg
                                     viewBox="0 0 24 24"
                                     fill="none"
                                     stroke="currentColor"
                                     strokeWidth="1.6"
-                                    className="h-4 w-4 shrink-0 text-emerald-600"
+                                    className="h-4 w-4 shrink-0 text-emerald-400"
                                     aria-hidden="true"
                                 >
                                     <rect x="5" y="10" width="14" height="11" rx="2" />
@@ -320,7 +321,7 @@ export default function LoginModal({
                                 <p
                                     id="login-error"
                                     role="alert"
-                                    className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-700"
+                                    className="mt-3 rounded-lg border border-red-400/20 bg-red-400/[0.07] px-3 py-2.5 text-xs text-red-300"
                                 >
                                     {error}
                                 </p>
@@ -329,7 +330,7 @@ export default function LoginModal({
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="mt-7 flex h-13.5 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                                className="mt-7 flex h-13.5 w-full items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 text-sm font-bold text-on-primary transition hover:bg-emerald-300 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 {loading ? (
                                     <>
@@ -355,12 +356,12 @@ export default function LoginModal({
                         </form>
                     ) : (
                         <form onSubmit={handleVerifyOtp}>
-                            <div className="mb-5 flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3">
+                            <div className="mb-5 flex items-center justify-between rounded-xl border border-white/8 bg-surface-container-low px-3.5 py-3">
                                 <div>
-                                    <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#899991]">
                                         Verification sent to
                                     </p>
-                                    <p className="mt-1 text-sm font-semibold tracking-wide text-slate-900">
+                                    <p className="mt-1 text-sm font-semibold tracking-wide text-white">
                                         +91 {cleanPhone}
                                     </p>
                                 </div>
@@ -368,7 +369,7 @@ export default function LoginModal({
                                 <button
                                     type="button"
                                     onClick={handleChangeNumber}
-                                    className="rounded-lg px-2 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50"
+                                    className="rounded-lg px-2 py-1.5 text-xs font-semibold text-emerald-400 transition hover:bg-emerald-400/8"
                                 >
                                     Edit
                                 </button>
@@ -376,7 +377,7 @@ export default function LoginModal({
 
                             <label
                                 htmlFor="login-otp"
-                                className="mb-2 block text-xs font-semibold text-slate-700"
+                                className="mb-2 block text-xs font-semibold text-[#cbd5ce]"
                             >
                                 6-digit verification code
                             </label>
@@ -393,14 +394,14 @@ export default function LoginModal({
                                 value={otp}
                                 onChange={handleOtpChange}
                                 aria-describedby={error ? "login-error" : undefined}
-                                className="h-15.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-center font-mono text-2xl tracking-[0.45em] text-slate-900 outline-none transition placeholder:text-slate-400 placeholder:tracking-[0.18em] focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-600/15"
+                                className="h-15.5 w-full rounded-xl border border-white/12 bg-surface-container-low px-3 text-center font-mono text-2xl tracking-[0.45em] text-white outline-none transition placeholder:text-[#65736c] placeholder:tracking-[0.18em] focus:border-emerald-400/70 focus:ring-2 focus:ring-emerald-400/10"
                             />
 
                             {error && (
                                 <p
                                     id="login-error"
                                     role="alert"
-                                    className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-700"
+                                    className="mt-3 rounded-lg border border-red-400/20 bg-red-400/[0.07] px-3 py-2.5 text-xs text-red-300"
                                 >
                                     {error}
                                 </p>
@@ -409,7 +410,7 @@ export default function LoginModal({
                             {message && !error && (
                                 <p
                                     role="status"
-                                    className="mt-3 text-xs text-emerald-700"
+                                    className="mt-3 text-xs text-emerald-400"
                                 >
                                     {message}
                                 </p>
@@ -418,11 +419,11 @@ export default function LoginModal({
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="mt-6 flex h-13.5 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                                className="mt-6 flex h-13.5 w-full items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 text-sm font-bold text-on-primary transition hover:bg-emerald-300 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 {loading ? (
                                     <>
-                                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-on-primary/30 border-t-on-primary" />
                                         Verifying...
                                     </>
                                 ) : (
@@ -430,10 +431,10 @@ export default function LoginModal({
                                 )}
                             </button>
 
-                            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2 text-xs text-slate-500">
+                            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2 text-xs text-[#899991]">
                                 <span>Didn't receive the code?</span>
                                 {countdown > 0 ? (
-                                    <span className="font-medium text-slate-700">
+                                    <span className="font-medium text-on-surface-variant">
                                         Resend in {countdown}s
                                     </span>
                                 ) : (
@@ -441,7 +442,7 @@ export default function LoginModal({
                                         type="button"
                                         disabled={loading}
                                         onClick={handleSendOtp}
-                                        className="font-semibold text-emerald-700 transition hover:text-emerald-800 disabled:opacity-50"
+                                        className="font-semibold text-emerald-400 transition hover:text-emerald-300 disabled:opacity-50"
                                     >
                                         Resend code
                                     </button>
@@ -452,7 +453,7 @@ export default function LoginModal({
                                 type="button"
                                 disabled={loading}
                                 onClick={handleChangeNumber}
-                                className="mt-4 w-full rounded-lg py-2 text-xs font-medium text-slate-500 transition hover:text-slate-900 disabled:opacity-50"
+                                className="mt-4 w-full rounded-lg py-2 text-xs font-medium text-on-surface-variant transition hover:text-white disabled:opacity-50"
                             >
                                 Use a different number
                             </button>
@@ -460,20 +461,20 @@ export default function LoginModal({
                     )}
 
                     {/* Trust footer */}
-                    <div className="mt-7 border-t border-slate-100 pt-5">
+                    <div className="mt-7 border-t border-white/[0.07] pt-5">
                         <div className="flex items-start justify-center gap-2.5 text-center">
                             <svg
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
                                 strokeWidth="1.6"
-                                className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+                                className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400"
                                 aria-hidden="true"
                             >
                                 <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
                                 <path d="m9 12 2 2 4-4" />
                             </svg>
-                            <p className="text-[11px] leading-5 text-slate-500">
+                            <p className="text-[11px] leading-5 text-[#899991]">
                                 Secure phone verification. Your number stays protected.
                             </p>
                         </div>

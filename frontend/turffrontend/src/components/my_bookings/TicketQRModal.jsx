@@ -21,19 +21,19 @@ export default function TicketQRModal({ onClose, booking }) {
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 px-4 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-surface-container-lowest/80 px-4 backdrop-blur-md"
             onClick={onClose}
         >
             <div
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="ticket-modal-title"
-                className="flex w-full max-w-sm flex-col items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-2xl"
+                className="flex w-full max-w-sm flex-col items-center gap-4 rounded-xl bg-surface-container-high p-5 text-center shadow-2xl"
                 onClick={(event) => event.stopPropagation()}
             >
                 {/* Header */}
                 <div className="flex w-full items-center justify-between gap-3">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-primary">
                         Gate Check-in Pass
                     </span>
 
@@ -41,7 +41,7 @@ export default function TicketQRModal({ onClose, booking }) {
                         type="button"
                         onClick={onClose}
                         aria-label="Close ticket"
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-900"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-container text-on-surface-variant transition-colors hover:text-on-surface"
                     >
                         <span className="material-symbols-outlined text-lg">
                             close
@@ -49,8 +49,8 @@ export default function TicketQRModal({ onClose, booking }) {
                     </button>
                 </div>
 
-                {/* QR Code */}
-                <div className="flex items-center justify-center rounded-xl border border-slate-200 bg-white p-3 shadow-inner">
+                {/* QR Code placeholder */}
+                <div className="flex items-center justify-center rounded-xl bg-white p-3 shadow-inner">
                     {/* <svg
                         viewBox="0 0 100 100"
                         className="h-48 w-48 text-surface-dim"

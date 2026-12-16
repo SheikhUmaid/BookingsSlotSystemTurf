@@ -243,10 +243,10 @@ export default function BookPage() {
     }
     return (
 
-        <div className="min-h-screen bg-surface">
+        <div className="min-h-screen bg-[#111315]">
             <TurfBookingCard />
             {unavailableReason && (
-                <div role="status" className="mx-4 mt-3 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs leading-5 text-amber-900">
+                <div role="status" className="mx-4 mt-3 flex items-start gap-2 rounded-xl border border-amber-400/25 bg-amber-400/10 p-3 text-xs leading-5 text-amber-200">
                     <span className="material-symbols-outlined text-[16px]">info</span>
                     <span>{unavailableReason}</span>
                 </div>

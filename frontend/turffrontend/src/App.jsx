@@ -15,7 +15,7 @@ function App() {
     <Toaster />
     <InstallAppButton />
     <BrowserRouter>
-      <main className="min-h-screen bg-surface pb-24 text-on-surface">
+      <main className="min-h-screen bg-[#0b0d0e] pb-24">
         <Routes>
           <Route path="/" element={<HomePage/>} />
           <Route path="/book" element={<BookPage/>} />

@@ -103,11 +103,11 @@ export default function InstallAppButton() {
     const appName = loading ? "Book your slot" : venueName;
 
     return (
-        <div className="bg-surface px-4 pt-[calc(env(safe-area-inset-top,0px)+0.75rem)]">
+        <div className="bg-[#0b0d0e] px-4 pt-[calc(env(safe-area-inset-top,0px)+0.75rem)]">
             <section
                 role="region"
                 aria-label="Install app"
-                className="install-banner-in overflow-hidden rounded-2xl border border-emerald-200 bg-linear-to-br from-emerald-50 via-white to-white p-3 shadow-md shadow-slate-900/5"
+                className="install-banner-in overflow-hidden rounded-2xl border border-emerald-400/20 bg-linear-to-br from-emerald-400/[0.12] via-surface-container to-surface-container p-3 shadow-lg shadow-black/30"
             >
                 <div className="flex items-center gap-3">
                     <img
@@ -115,14 +115,14 @@ export default function InstallAppButton() {
                         alt=""
                         width="44"
                         height="44"
-                        className="h-11 w-11 shrink-0 rounded-xl border border-slate-200 bg-slate-50 object-cover"
+                        className="h-11 w-11 shrink-0 rounded-xl border border-white/10 bg-surface-container-highest object-cover"
                     />
 
                     <div className="min-w-0 flex-1">
                         <p className="font-['Space_Grotesk'] text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
                             Install app
                         </p>
-                        <p className="line-clamp-2 break-words font-['Barlow_Condensed'] text-[17px] font-bold uppercase leading-tight tracking-wide text-slate-900">
+                        <p className="line-clamp-2 break-words font-['Barlow_Condensed'] text-[17px] font-bold uppercase leading-tight tracking-wide text-white">
                             {appName}
                         </p>
                         <p className="text-[11px] leading-snug text-on-surface-variant">
@@ -135,7 +135,7 @@ export default function InstallAppButton() {
                         onClick={handleInstall}
                         disabled={installing}
                         aria-expanded={mode === "ios" ? showIosSteps : undefined}
-                        className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 font-['Space_Grotesk'] text-xs font-bold text-on-primary transition hover:bg-primary-container active:scale-95 disabled:opacity-60"
+                        className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 font-['Space_Grotesk'] text-xs font-bold text-on-primary transition hover:brightness-110 active:scale-95 disabled:opacity-60"
                     >
                         <Download size={14} strokeWidth={2.4} />
                         {installing ? "Opening…" : "Install"}
@@ -146,22 +146,22 @@ export default function InstallAppButton() {
                         onClick={handleDismiss}
                         aria-label="Not now"
                         title="Not now"
-                        className="-mr-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                        className="-mr-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-white/10 hover:text-white"
                     >
                         <X size={15} strokeWidth={2.2} />
                     </button>
                 </div>
 
                 {mode === "ios" && showIosSteps && (
-                    <ol className="mt-3 space-y-2 border-t border-slate-200 pt-3 text-xs text-slate-700">
+                    <ol className="mt-3 space-y-2 border-t border-white/10 pt-3 text-xs text-on-surface">
                         <li className="flex items-center gap-2">
-                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[10px] font-bold text-slate-700">1</span>
+                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[10px] font-bold">1</span>
                             Tap
                             <Share size={14} className="text-primary" aria-label="Share" />
                             <span className="font-semibold">Share</span> in Safari's toolbar
                         </li>
                         <li className="flex items-center gap-2">
-                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[10px] font-bold text-slate-700">2</span>
+                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[10px] font-bold">2</span>
                             Choose
                             <SquarePlus size={14} className="text-primary" aria-hidden="true" />
                             <span className="font-semibold">Add to Home Screen</span>

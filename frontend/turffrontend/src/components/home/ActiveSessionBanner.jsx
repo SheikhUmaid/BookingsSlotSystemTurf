@@ -27,10 +27,10 @@ export default function ActiveSessionBanner({ booking }) {
     return (
         <>
             <section className="mx-5 mb-4 pt-1">
-                <div className="relative flex items-center justify-between gap-3 rounded-xl border border-sky-200 bg-white px-4 pb-3 pt-4 shadow-sm shadow-slate-900/5">
+                <div className="relative flex items-center justify-between gap-3 rounded-xl border border-sky-200/20 bg-surface-container px-4 pb-3 pt-4">
                     <SnowCap variant="wide" />
                     {/* Icon */}
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-400/10 text-emerald-400">
                         <span className="material-symbols-outlined text-[18px]">
                             calendar_today
                         </span>
@@ -38,14 +38,14 @@ export default function ActiveSessionBanner({ booking }) {
 
                     {/* Session info */}
                     <div className="min-w-0 flex-1">
-                        <p className="font-['Space_Grotesk'] text-[10px] font-semibold uppercase tracking-widest text-emerald-700">
+                        <p className="font-['Space_Grotesk'] text-[10px] font-semibold uppercase tracking-widest text-emerald-400">
                             Upcoming • {dateLabel}
                         </p>
-                        <p className="truncate font-['Hanken_Grotesk'] text-sm font-semibold text-slate-900">
+                        <p className="truncate font-['Hanken_Grotesk'] text-sm font-medium text-white">
                             {timeLabel ? `${timeLabel} • ` : ""}{pitchLabel}
                         </p>
                         {booking.service?.name && booking.pitch?.name && (
-                            <p className="truncate font-['Hanken_Grotesk'] text-[11px] text-slate-500">
+                            <p className="truncate font-['Hanken_Grotesk'] text-[11px] text-on-surface-variant">
                                 {booking.service.name}
                             </p>
                         )}
@@ -56,7 +56,7 @@ export default function ActiveSessionBanner({ booking }) {
                         type="button"
                         onClick={() => setShowQR(true)}
                         aria-label="Show QR pass"
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.1] text-on-surface-variant transition hover:border-emerald-400/40 hover:text-emerald-400"
                     >
                         <QrCode size={16} strokeWidth={1.8} />
                     </button>
