@@ -635,14 +635,20 @@ export const deleteBooking = async (req, res) => {
             return res.status(400).json({ message: "Invalid booking ID." });
         }
 
-        // Bookings with money recorded can't be deleted — the payment trail must stay.
-        if (await Payment.exists({ booking: bookingId })) {
-            return res.status(409).json({
-                message: "This booking has payments recorded, so it can't be deleted. Cancel it instead (and record a refund if you return the money).",
-            });
-        }
+        const booking = await runInTransaction(async (session) => {
+            const options = withSession(session);
+            const current = await Booking.findById(bookingId, "date", options).lean();
+            if (!current) return null;
 
-        const booking = await Booking.findByIdAndDelete(bookingId).lean();
+            // Keep the original ID and date for transaction history and daily reports.
+            // Snapshot first so a failed write on standalone MongoDB leaves the booking intact.
+            await Payment.updateMany(
+                { booking: bookingId },
+                { $set: { booking_date: current.date } },
+                { ...options, timestamps: false }
+            );
+            return Booking.findByIdAndDelete(bookingId, options).lean();
+        });
         if (!booking) {
             return res.status(404).json({ message: "Booking not found." });
         }

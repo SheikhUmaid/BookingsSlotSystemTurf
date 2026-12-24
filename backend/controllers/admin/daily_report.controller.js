@@ -62,8 +62,9 @@ export const getDailyReport = async (req, res) => {
         const byMethod = {};
         for (const p of received) byMethod[p.method] = round2((byMethod[p.method] || 0) + p.amount);
 
-        const forToday = received.filter((p) => p.booking && toDateStr(p.booking.date) === dateStr);
-        const forOtherDays = received.filter((p) => p.booking && toDateStr(p.booking.date) !== dateStr);
+        const bookingDate = (p) => p.booking?.date ?? p.booking_date;
+        const forToday = received.filter((p) => bookingDate(p) && toDateStr(bookingDate(p)) === dateStr);
+        const forOtherDays = received.filter((p) => bookingDate(p) && toDateStr(bookingDate(p)) !== dateStr);
 
         const totalReceived = sum(received);
         const totalRefunded = sum(refunds);

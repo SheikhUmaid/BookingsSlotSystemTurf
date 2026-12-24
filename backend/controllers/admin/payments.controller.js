@@ -174,7 +174,10 @@ export const listTransactions = async (req, res) => {
                 .limit(limit)
                 .populate("user", "name phone")
                 .populate("recordedBy", "name")
-                .populate("booking", "date")
+                .populate({
+                    path: "booking", select: "date",
+                    transform: (doc, id) => doc ?? (id ? { _id: id } : null),
+                })
                 .lean(),
             Payment.aggregate([{ $match: filter }, { $group: { _id: "$kind", amount: { $sum: "$amount" } } }]),
         ]);
@@ -184,7 +187,7 @@ export const listTransactions = async (req, res) => {
             transactions: rows.map((p) => ({
                 ...p,
                 booking_ref: p.booking ? bookingRef(p.booking._id) : null,
-                booking_date: p.booking?.date || null,
+                booking_date: p.booking?.date ?? p.booking_date ?? null,
             })),
             total,
             page,

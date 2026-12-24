@@ -41,7 +41,7 @@ router.post("/:bookingId/payments", addBookingPayment);
 router.post("/:bookingId/refunds", adminMiddleware, addBookingRefund);
 
 // DELETE /api/admin/bookings/:bookingId
-router.delete("/:bookingId", deleteBooking);
+router.delete("/:bookingId", adminMiddleware, deleteBooking);
 
 export default router;
 

@@ -91,6 +91,21 @@ The backend reads environment variables via `dotenv/config`. These should be def
 
 ---
 
+### Online booking alerts
+
+Add the mail settings from [`.env.example`](./.env.example) to the backend environment and restart the backend. Keep SMTP credentials out of both frontend apps and Git.
+
+| Variable | Value |
+| --- | --- |
+| `SMTP_HOST` | SMTP server hostname |
+| `SMTP_PORT` | 587 for STARTTLS (default) or 465 for implicit TLS |
+| `SMTP_USER` | SMTP login |
+| `SMTP_PASS` | SMTP password or app password |
+| `SMTP_FROM` | Sender address authorized by the SMTP provider |
+| `BOOKING_NOTIFICATION_TO` | Email address that receives new online booking alerts |
+
+The backend queues one alert per captured online payment when the Razorpay `payment.captured` webhook reaches `POST /api/payments/razorpay-webhook`. Both deposits and full payments qualify. Unpaid checkout holds, manual bookings and recurring bookings do not trigger alerts. Missing mail settings disable new alerts. A failed delivery retries twice at roughly two-minute intervals without delaying checkout. Check backend logs for `[Booking email]` if delivery fails.
+
 ## 3. Database Models & Schemas
 
 ```mermaid
@@ -627,6 +642,8 @@ curl -X GET http://localhost:5000/api/time-slots/available/2026-10-25
 ---
 
 ### Bookings Endpoints (`/api/bookings`)
+
+**Admin deletion** — `DELETE /api/admin/bookings/:bookingId` permanently removes a booking and frees its slots, including for paid and partially paid bookings. Only admins may delete. Transaction history retains the booking reference and date. Deleting does not issue a refund. Record any refund before deleting.
 
 #### 1. Create a Booking
 

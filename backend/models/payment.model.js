@@ -13,6 +13,9 @@ export const PAYMENT_METHODS = ["online", "cash", "upi", "card", "bank_transfer"
 const paymentSchema = new mongoose.Schema(
     {
         booking: { type: mongoose.Schema.Types.ObjectId, ref: "Booking", default: null },
+        booking_date: Date, // Preserved when an admin deletes the booking
+        booking_email_due: { type: Date, select: false },
+        booking_email_attempts: { type: Number, select: false },
         user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
         kind: { type: String, enum: ["payment", "refund"], required: true },
         amount: { type: Number, required: true, min: 0.01 },
@@ -28,6 +31,7 @@ const paymentSchema = new mongoose.Schema(
 );
 
 paymentSchema.index({ booking: 1, paidAt: 1 });
+paymentSchema.index({ booking_email_due: 1 }, { sparse: true });
 paymentSchema.index({ user: 1, paidAt: -1 });
 paymentSchema.index({ paidAt: -1, method: 1 });
 // A Razorpay payment can only ever be recorded once (webhooks are retried).

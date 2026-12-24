@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 import { Ban, Eye, Search, Loader2, Trash2 } from "lucide-react";
 import { BookingPayments } from "@/components/turf/BookingPayments";
 import { useInvalidateMoney } from "@/lib/useInvalidateMoney";
@@ -116,7 +116,8 @@ function BookingsPage() {
   const [deletingBooking, setDeletingBooking] = useState<ApiBooking | null>(null);
   const [deleting, setDeleting] = useState(false);
   const queryClient = useQueryClient();
-  const { isInactive } = useSubscription();
+  const { isInactive, isAdmin, loaded } = useSubscription();
+  const canDelete = loaded && isAdmin;
   const invalidateMoney = useInvalidateMoney();
   const [cancelling, setCancelling] = useState(false);
 
@@ -204,7 +205,7 @@ function BookingsPage() {
 
   // ── Delete ─────────────────────────────────────────────────────────────────
   const confirmDelete = async () => {
-    if (!deletingBooking) return;
+    if (!deletingBooking || !canDelete || isInactive || deleting) return;
     setDeleting(true);
     try {
       await adminFetch<{ message: string }>(`/admin/bookings/${deletingBooking._id}`, {
@@ -215,7 +216,7 @@ function BookingsPage() {
       if (open?._id === deletingBooking._id) setOpen(null);
       setDeletingBooking(null);
       // Freed slots must show as open again in calendar / availability
-      queryClient.invalidateQueries({ queryKey: ["admin-bookings"] });
+      invalidateMoney();
       queryClient.invalidateQueries({ queryKey: ["admin-time-slots-availability"] });
       queryClient.invalidateQueries({ queryKey: ["admin-month-availability"] });
     } catch (err) {
@@ -371,18 +372,21 @@ function BookingsPage() {
                       <Td>
                         <div className="flex items-center gap-1">
                           <Eye className="size-4 text-muted-foreground" />
-                          <button
-                            type="button"
-                            title={isInactive ? "Account inactive (read only)" : "Delete booking"}
-                            disabled={isInactive}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setDeletingBooking(b);
-                            }}
-                            className="grid size-7 place-items-center rounded-md text-muted-foreground hover:bg-danger-soft hover:text-destructive disabled:opacity-40 disabled:hover:bg-transparent"
-                          >
-                            <Trash2 className="size-3.5" />
-                          </button>
+                          {canDelete && (
+                            <button
+                              type="button"
+                              title={isInactive ? "Account inactive (read only)" : "Delete booking"}
+                              aria-label={`Delete booking ${b.booking_ref}`}
+                              disabled={isInactive}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setDeletingBooking(b);
+                              }}
+                              className="grid size-7 place-items-center rounded-md text-muted-foreground hover:bg-danger-soft hover:text-destructive disabled:opacity-40 disabled:hover:bg-transparent"
+                            >
+                              <Trash2 className="size-3.5" />
+                            </button>
+                          )}
                         </div>
                       </Td>
                     </tr>
@@ -466,14 +470,16 @@ function BookingsPage() {
                       Cancel booking (frees the slot)
                     </Button>
                   )}
-                  <Button
-                    variant="outline"
-                    disabled={isInactive}
-                    onClick={() => setDeletingBooking(open)}
-                    className="w-full border-destructive/30 text-destructive hover:bg-danger-soft hover:text-destructive"
-                  >
-                    <Trash2 className="mr-1.5 size-4" /> Delete booking
-                  </Button>
+                  {canDelete && (
+                    <Button
+                      variant="outline"
+                      disabled={isInactive}
+                      onClick={() => setDeletingBooking(open)}
+                      className="w-full border-destructive/30 text-destructive hover:bg-danger-soft hover:text-destructive"
+                    >
+                      <Trash2 className="mr-1.5 size-4" /> Delete booking
+                    </Button>
+                  )}
                 </div>
               ) : null}
             </>
@@ -493,7 +499,8 @@ function BookingsPage() {
               Permanently delete{" "}
               <span className="font-semibold text-foreground">{deletingBooking?.booking_ref}</span>
               {deletingBooking?.customer?.name ? ` for ${deletingBooking.customer.name}` : ""}? Its
-              time slots will become available again. This cannot be undone.
+              time slots will be released. Payments stay in transaction history. Deleting does
+              not issue a refund. Record any refund before deleting. This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

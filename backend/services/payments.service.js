@@ -5,6 +5,7 @@ import { runInTransaction, withSession } from "../utils/db.js";
 import { HttpError } from "../utils/http.js";
 import { round2 } from "../utils/dates.js";
 import { INACTIVE_BOOKING_STATUSES } from "../utils/pitch_conflict.js";
+import { bookingEmailEnabled, deliverBookingEmail } from "./booking-email.service.js";
 
 /**
  * Payment ledger. Every money movement for a booking goes through here so the
@@ -220,8 +221,10 @@ export async function refundBookingPayment({ bookingId, amount, method, reason, 
 
 /** Ledger row for a captured Razorpay payment. Idempotent (unique on reference). */
 export async function recordGatewayPayment({ booking, amount, reference, paidAt }) {
+    // Queue the alert on the unique payment row so duplicate webhooks cannot enqueue it again.
+    const notify = booking.source === "online" && bookingEmailEnabled();
     try {
-        await Payment.create({
+        const payment = await Payment.create({
             booking: booking._id,
             user: booking.user,
             kind: "payment",
@@ -230,7 +233,14 @@ export async function recordGatewayPayment({ booking, amount, reference, paidAt 
             source: "razorpay",
             reference,
             paidAt: paidAt || new Date(),
+            ...(notify && { booking_email_due: new Date() }),
         });
+        if (notify) {
+            // SMTP must never delay or fail a payment acknowledgement.
+            deliverBookingEmail(payment._id).catch(error =>
+                console.error("[Booking email] Queue error", String(booking._id), error.code)
+            );
+        }
     } catch (err) {
         if (err?.code !== 11000) throw err; // duplicate = already recorded
     }

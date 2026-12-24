@@ -1,6 +1,11 @@
 import cron from "node-cron";
 import Booking from "../models/booking.model.js";
 import { refreshLicence } from "./licence.service.js";
+import { retryBookingEmails } from "./booking-email.service.js";
+
+cron.schedule("* * * * *", () => retryBookingEmails().catch(error =>
+  console.error("[Booking email] Retry job failed", error.code)
+));
 
 // Run every minute
 cron.schedule("* * * * *", async () => {
