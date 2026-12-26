@@ -31,13 +31,15 @@ interface BusinessSettings {
   latitude: string;
   longitude: string;
   allow_partial_payments: boolean;
+  partial_payment_amount: string;
   sms_confirmation: boolean;
   daily_summary_email: boolean;
 }
 
-type SettingsFromApi = Omit<BusinessSettings, "latitude" | "longitude"> & {
+type SettingsFromApi = Omit<BusinessSettings, "latitude" | "longitude" | "partial_payment_amount"> & {
   latitude: number | null;
   longitude: number | null;
+  partial_payment_amount?: number;
   crm_high_value_threshold?: number;
   crm_inactive_days?: number;
   crm_regular_min_bookings?: number;
@@ -75,7 +77,8 @@ const defaultSettings: BusinessSettings = {
   maps_url: "",
   latitude: "",
   longitude: "",
-  allow_partial_payments: true,
+  allow_partial_payments: false,
+  partial_payment_amount: "",
   sms_confirmation: true,
   daily_summary_email: false,
 };
@@ -119,7 +122,8 @@ function SettingsPage() {
         maps_url: data.settings.maps_url ?? "",
         latitude: data.settings.latitude != null ? String(data.settings.latitude) : "",
         longitude: data.settings.longitude != null ? String(data.settings.longitude) : "",
-        allow_partial_payments: data.settings.allow_partial_payments ?? true,
+        allow_partial_payments: Boolean(data.settings.allow_partial_payments && data.settings.partial_payment_amount),
+        partial_payment_amount: data.settings.partial_payment_amount?.toString() ?? "",
         sms_confirmation: data.settings.sms_confirmation ?? true,
         daily_summary_email: data.settings.daily_summary_email ?? false,
       });
@@ -136,11 +140,20 @@ function SettingsPage() {
       return;
     }
 
+    const advance = Number(form.partial_payment_amount);
+    if (form.allow_partial_payments && (!Number.isInteger(advance) || advance < 1 || !Number.isSafeInteger(advance * 100))) {
+      toast.error("Enter a positive advance amount in whole rupees.");
+      return;
+    }
+
     setSavingSettings(true);
     try {
       await adminFetch<{ message: string; settings: SettingsFromApi }>("/admin/settings", {
         method: "PUT",
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          partial_payment_amount: form.allow_partial_payments ? advance : undefined,
+        }),
       });
 
       toast.success("Settings saved successfully");
@@ -390,7 +403,7 @@ function SettingsPage() {
             <div>
               <div className="font-medium">Allow partial (advance) payments</div>
               <div className="text-[12px] text-muted-foreground">
-                Customers can pay advance at booking and settle remaining at venue
+                Customers can pay a fixed advance per booking and the balance at the venue.
               </div>
             </div>
             <Switch
@@ -399,6 +412,26 @@ function SettingsPage() {
               disabled={isLoading}
             />
           </label>
+          {form.allow_partial_payments && (
+            <div className="space-y-1.5 px-4 py-3">
+              <Label htmlFor="advance-amount" className="text-[12.5px]">Advance amount (₹)</Label>
+              <Input
+                id="advance-amount"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                step={1}
+                placeholder="e.g. 300"
+                className="h-9 max-w-48"
+                value={form.partial_payment_amount}
+                onChange={(e) => setForm({ ...form, partial_payment_amount: e.target.value })}
+                disabled={isLoading}
+              />
+              <p className="text-[12px] text-muted-foreground">
+                Enter whole rupees. Bookings at or below this amount require full payment.
+              </p>
+            </div>
+          )}
           <label className="flex cursor-pointer items-center justify-between px-4 py-3 text-[13px]">
             <div>
               <div className="font-medium">SMS confirmation to customers</div>

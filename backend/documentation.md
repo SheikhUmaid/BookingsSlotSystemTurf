@@ -85,7 +85,6 @@ The backend reads environment variables via `dotenv/config`. These should be def
 | `RAZORPAY_KEY_ID`         | String | **Yes** | Razorpay public key ID.                                               | `rzp_test_Tphvjvz1YKTTQd`                  |
 | `RAZORPAY_KEY_SECRET`     | String | **Yes** | Razorpay private API secret.                                          | `Q5QtW0oamQWrtDSLxdbzfs4f`                 |
 | `RAZORPAY_WEBHOOK_SECRET` | String | **Yes** | Secret configured in the Razorpay Webhooks dashboard.                 | `my_webhook_secret_key`                    |
-| `PARTIAL_PAYMENT_PERCENT` | Number | Optional      | Percentage required when partial payment is selected. Default `30`. | `30`                                       |
 | `CORS_ORIGINS`            | String | **Yes** in production | Comma-separated frontend origins allowed to call the API (customer site and admin panel). Exact origins only — no path or trailing slash. Localhost is always allowed for development. | `https://yourturf.netlify.app,https://admin-yourturf.netlify.app` |
 | `NODE_ENV`                | String | **Yes** in production | Set to `production` on the server so login cookies are marked `Secure` (required for cross-domain cookies over HTTPS). | `production` |
 
@@ -831,7 +830,8 @@ Creates an order with Razorpay for an active booking. Validates user ownership, 
 
 - Currency: `INR`
 - If `paymentType === "full"`: `amountPaise = booking.total_payable * 100`
-- If `paymentType === "partial"`: `amountPaise = Math.round(totalPaise * PARTIAL_PAYMENT_PERCENT / 100)`
+- For `paymentType === "partial"`, the server charges `partial_payment_amount * 100` paise once per booking. Set the advance in whole rupees under **Admin → Settings → Preferences**.
+- `GET /api/venue` returns `partial_payment_amount` in rupees, or zero when disabled or unconfigured. Only full payment is available if the advance is zero or the booking total after discounts is at or below the advance.
 
 **Expected Responses**:
 
@@ -849,6 +849,7 @@ Creates an order with Razorpay for an active booking. Validates user ownership, 
 - **`400 Bad Request`**:
   - `{"message": "Invalid booking ID."}`
   - `{"message": "Payment type must be full or partial."}`
+  - `{"message": "Partial payment is unavailable. Please pay in full."}`
   - `{"message": "This booking cannot accept payment."}` *(if already cancelled, expired, or paid)*
   - `{"message": "Booking has expired. Please book again."}`
   - `{"message": "Invalid payment amount."}`

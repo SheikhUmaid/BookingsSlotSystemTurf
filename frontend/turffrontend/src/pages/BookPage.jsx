@@ -52,6 +52,7 @@ export default function BookPage() {
     const { hasFeature, bookingOpen, paymentsOpen } = useLicence();
     const pending = useRef(null);
     const { venue, venueName } = useVenue();
+    const depositPaise = (venue?.partial_payment_amount ?? 0) * 100;
     const couponsEnabled = hasFeature("coupons");
     // Coupon carried over from a home-screen promotion banner.
     const [searchParams] = useSearchParams();
@@ -196,8 +197,7 @@ export default function BookPage() {
                 throw new Error("Booking price changed. Refresh to review the new total.");
             }
             const { data: order } = await createOrder({ bookingId: booking._id, paymentType });
-            const expected = paymentType === "partial"
-                ? Math.round(total * venue.partial_payment_percent / 100) : total;
+            const expected = paymentType === "partial" ? depositPaise : total;
             if (order.amount !== expected || order.currency !== "INR") {
                 throw new Error("Payment amount changed. Refresh to review the new amount.");
             }
@@ -286,7 +286,7 @@ export default function BookPage() {
                 date={date}
                 pitch={selectedPitchDetails?.name ?? "Select pitch"}
                 slotPrice={price}
-                depositPercent={venue?.partial_payment_percent}
+                depositPaise={depositPaise}
                 onDetailsClick={() => setShowBreakdown(true)}
                 onProceed={onProceed}
             />

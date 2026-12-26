@@ -4,7 +4,7 @@ import { useMemo } from "react";
 export default function CheckoutBar({
     slotPrice = 1400,
     fee = 0,
-    depositPercent = 0,
+    depositPaise = 0,
     date = "",
     pitch = "",
     onDetailsClick,
@@ -16,8 +16,7 @@ export default function CheckoutBar({
     const total = useMemo(() => slotPrice + fee, [slotPrice, fee]);
 
     const totalPaise = Math.round(total * 100);
-    const deposit = Math.round(totalPaise * depositPercent / 100);
-    const canSplit = !disabled && deposit >= 100 && deposit < totalPaise;
+    const canSplit = !disabled && depositPaise >= 100 && depositPaise < totalPaise;
 
     const formatPrice = (price) =>
         `₹${price.toLocaleString("en-IN")}`;
@@ -51,8 +50,8 @@ export default function CheckoutBar({
 
                     {canSplit && (
                         <p className="text-right text-xs text-on-surface-variant">
-                            With {depositPercent}% upfront<br />
-                            <span className="font-semibold text-white">{formatPrice((totalPaise - deposit) / 100)} at venue</span>
+                            {formatPrice(depositPaise / 100)} upfront<br />
+                            <span className="font-semibold text-white">{formatPrice((totalPaise - depositPaise) / 100)} at venue</span>
                         </p>
                     )}
                 </div>
@@ -65,7 +64,7 @@ export default function CheckoutBar({
                             disabled={isProcessing || couponLoading}
                             className="flex-1 rounded-xl border border-primary/60 text-primary hover:bg-primary/10 min-h-11 px-2 transition disabled:opacity-60"
                         >
-                            Pay {formatPrice(deposit / 100)} now
+                            Pay {formatPrice(depositPaise / 100)} now
                         </button>
                     )}
                     <button

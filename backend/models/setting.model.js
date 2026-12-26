@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { isValidDeposit } from "../utils/deposit.js";
 
 const settingSchema = new mongoose.Schema(
     {
@@ -76,7 +77,14 @@ const settingSchema = new mongoose.Schema(
         crm_regular_min_bookings: { type: Number, default: 4, min: 2, max: 100 },
         allow_partial_payments: {
             type: Boolean,
-            default: true,
+            default: false,
+        },
+        partial_payment_amount: {
+            type: Number,
+            validate: {
+                validator: isValidDeposit,
+                message: "Enter a positive advance amount in whole rupees.",
+            },
         },
         sms_confirmation: {
             type: Boolean,

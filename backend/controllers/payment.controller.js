@@ -4,7 +4,7 @@ import razorpay from "../config/razorpay.config.js";
 import crypto from "node:crypto";
 import { recordGatewayPayment } from "../services/payments.service.js";
 import Setting from "../models/setting.model.js";
-import { depositPercent } from "../utils/deposit.js";
+import { depositAmount } from "../utils/deposit.js";
 
 export const createPaymentOrder = async (req, res) => {
   try {
@@ -65,10 +65,9 @@ export const createPaymentOrder = async (req, res) => {
 
     let amountPaise = totalPaise;
     if (paymentType === "partial") {
-      const settings = await Setting.findOne().select("allow_partial_payments").lean();
-      const percent = depositPercent(settings);
-      amountPaise = Math.round(totalPaise * percent / 100);
-      if (!percent || amountPaise >= totalPaise) {
+      const settings = await Setting.findOne().select("allow_partial_payments partial_payment_amount").lean();
+      amountPaise = depositAmount(settings) * 100;
+      if (!amountPaise || amountPaise >= totalPaise) {
         return res.status(400).json({ message: "Partial payment is unavailable. Please pay in full." });
       }
     }

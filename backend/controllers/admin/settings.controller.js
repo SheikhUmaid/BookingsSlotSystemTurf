@@ -1,5 +1,6 @@
 import Setting from "../../models/setting.model.js";
 import User from "../../models/user.model.js";
+import { isValidDeposit } from "../../utils/deposit.js";
 import bcrypt from "bcrypt";
 
 // ---------------------------------------------------------------------------
@@ -28,7 +29,7 @@ export const getSettings = async (req, res) => {
 /**
  * Update business information and preferences.
  * Body: { business_name, contact_phone, email, city, address, tagline, landmark, pincode,
- *         opening_hours, maps_url, latitude, longitude, allow_partial_payments,
+ *         opening_hours, maps_url, latitude, longitude, allow_partial_payments, partial_payment_amount,
  *         sms_confirmation, daily_summary_email }
  */
 export const updateSettings = async (req, res) => {
@@ -40,6 +41,7 @@ export const updateSettings = async (req, res) => {
             city,
             address,
             allow_partial_payments,
+            partial_payment_amount,
             sms_confirmation,
             daily_summary_email,
             tagline,
@@ -77,7 +79,21 @@ export const updateSettings = async (req, res) => {
         if (email !== undefined) settings.email = String(email).trim();
         if (city !== undefined) settings.city = String(city).trim();
         if (address !== undefined) settings.address = String(address).trim();
-        if (allow_partial_payments !== undefined) settings.allow_partial_payments = Boolean(allow_partial_payments);
+        if (partial_payment_amount !== undefined) {
+            if (!isValidDeposit(partial_payment_amount)) {
+                return res.status(400).json({ message: "Enter a positive advance amount in whole rupees." });
+            }
+            settings.partial_payment_amount = partial_payment_amount;
+        }
+        if (allow_partial_payments !== undefined) {
+            if (typeof allow_partial_payments !== "boolean") {
+                return res.status(400).json({ message: "Allow partial payments must be true or false." });
+            }
+            if (allow_partial_payments && !isValidDeposit(settings.partial_payment_amount)) {
+                return res.status(400).json({ message: "Set an advance amount to enable partial payments." });
+            }
+            settings.allow_partial_payments = allow_partial_payments;
+        }
         if (sms_confirmation !== undefined) settings.sms_confirmation = Boolean(sms_confirmation);
         if (daily_summary_email !== undefined) settings.daily_summary_email = Boolean(daily_summary_email);
 
