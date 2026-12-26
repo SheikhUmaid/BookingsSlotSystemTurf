@@ -1,5 +1,5 @@
 import SportIcon from "../shared/SportIcon";
-import { dateFormatter } from "../../services/date.service";
+import { bookingTimes, dateFormatter } from "../../services/date.service";
 
 function HistoryBookingCard({ booking }) {
 
@@ -24,7 +24,7 @@ function HistoryBookingCard({ booking }) {
                     </div>
 
                     <span className="text-xs leading-relaxed text-on-surface-variant">
-                        {booking.time_slots[0].start_time} • {booking.pitch?.name ?? booking.service.description}
+                        {bookingTimes(booking.time_slots)} • {booking.pitch?.name ?? booking.service.description}
                     </span>
                 </div>
             </div>

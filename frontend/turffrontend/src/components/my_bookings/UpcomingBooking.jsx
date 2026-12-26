@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import TicketQRModal from "./TicketQRModal";
-import { dateFormatter } from "../../services/date.service";
+import { bookingTimes, dateFormatter } from "../../services/date.service";
 import { useVenue } from "../../hooks/useVenue";
 
 export default function UpcomingBooking({booking}) {
@@ -13,8 +13,9 @@ export default function UpcomingBooking({booking}) {
     }
 
 
+    const times = bookingTimes(booking.time_slots);
     const shareBooking = async () => {
-        const message = `${booking.service?.name} confirmed at ${booking.pitch?.name ?? "the turf"}. ${dateFormatter(booking.date)}, ${booking.time_slots?.[0]?.start_time ?? ""}. Ref: ${booking._id}`;
+        const message = `${booking.service?.name} confirmed at ${booking.pitch?.name ?? "the turf"}. ${dateFormatter(booking.date)}, ${times}. Ref: ${booking._id}`;
 
         if (navigator.share) {
             try {
@@ -168,7 +169,7 @@ export default function UpcomingBooking({booking}) {
                                         Slot Timing
                                     </span>
                                     <span className="mt-1 block text-sm font-medium leading-snug text-on-surface">
-                                        {booking.time_slots[0].start_time}
+                                        {times}
                                     </span>
                                 </div>
                             </div>

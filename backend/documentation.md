@@ -642,6 +642,8 @@ curl -X GET http://localhost:5000/api/time-slots/available/2026-10-25
 
 ### Bookings Endpoints (`/api/bookings`)
 
+**Manual bookings** — `POST /api/admin/bookings` accepts consecutive `time_slots` on one pitch and date, up to six hours in total. The server adds the individual slot prices and checks the entire range for bookings and maintenance. Every slot in the resulting booking is unavailable to customers until released.
+
 **Admin deletion** — `DELETE /api/admin/bookings/:bookingId` permanently removes a booking and frees its slots, including for paid and partially paid bookings. Only admins may delete. Transaction history retains the booking reference and date. Deleting does not issue a refund. Record any refund before deleting.
 
 #### 1. Create a Booking

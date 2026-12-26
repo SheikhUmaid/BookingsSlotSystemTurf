@@ -1,17 +1,9 @@
 import { useState } from "react";
 import { QrCode } from "lucide-react";
 import { useAuth } from "../../services/auth.service";
-import { dateFormatter } from "../../services/date.service";
+import { bookingTimes, dateFormatter } from "../../services/date.service";
 import TicketQRModal from "../my_bookings/TicketQRModal";
 import { SnowCap } from "./WinterOverlay";
-
-function formatTime12h(time) {
-    if (!time) return "";
-    const [hours, minutes] = time.split(":").map(Number);
-    const suffix = hours >= 12 ? "PM" : "AM";
-    const displayHour = hours % 12 || 12;
-    return `${String(displayHour).padStart(2, "0")}:${String(minutes || 0).padStart(2, "0")} ${suffix}`;
-}
 
 export default function ActiveSessionBanner({ booking }) {
     const { isAuthenticated } = useAuth();
@@ -19,8 +11,7 @@ export default function ActiveSessionBanner({ booking }) {
 
     if (!isAuthenticated || !booking) return null;
 
-    const firstSlot = booking.time_slots?.[0];
-    const timeLabel = firstSlot?.start_time ? formatTime12h(firstSlot.start_time) : "";
+    const timeLabel = bookingTimes(booking.time_slots);
     const pitchLabel = booking.pitch?.name || booking.service?.name || "Turf";
     const dateLabel = dateFormatter(booking.date);
 

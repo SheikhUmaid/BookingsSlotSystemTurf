@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import {
     fetchAllTimeSlots,
     fetchAvailableTimeSlots,
@@ -43,11 +43,7 @@ const formatTimeRange = (startTime, endTime) =>
     `${formatTime(startTime)} – ${formatTime(endTime)}`;
 
 
-const normalizeTimeSlots = (allSlots, availableSlots) => {
-    const availableIds = new Set(
-        availableSlots.map((slot) => String(slot._id))
-    );
-
+const normalizeTimeSlots = (allSlots, availableIds) => {
     const groupedSlots = new Map();
 
     for (const slot of allSlots) {
@@ -82,25 +78,35 @@ const normalizeTimeSlots = (allSlots, availableSlots) => {
     );
 };
 
-export const useTimeSlots = (date, pitch) => {
+export const useTimeSlots = (date, pitch, { getHeldSlotIds, onAvailability }) => {
     const [timeSlots, setTimeSlots] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+
+    const updateSlots = useEffectEvent((allSlots, available) => {
+        const openIds = new Set(available.map(slot => slot._id));
+        // The public endpoint excludes the customer's own pending Razorpay hold.
+        for (const id of getHeldSlotIds()) openIds.add(id);
+        setTimeSlots(normalizeTimeSlots(allSlots, openIds));
+        onAvailability(openIds);
+    });
 
     useEffect(() => {
         // Availability is per pitch; nothing to fetch until one is chosen
         if (!date || !pitch) return;
 
         const controller = new AbortController();
+        let allSlots;
+        let refreshing = false;
 
         const loadTimeSlots = async () => {
-            setLoading(true);
-            setError(null);
+            if (refreshing || document.hidden) return;
+            refreshing = true;
 
             try {
                 const [allResponse, availableResponse] =
                     await Promise.all([
-                        fetchAllTimeSlots(),
+                        allSlots ? null : fetchAllTimeSlots(),
                         fetchAvailableTimeSlots(date, pitch, {
                             signal: controller.signal,
                         }),
@@ -108,22 +114,15 @@ export const useTimeSlots = (date, pitch) => {
 
                 if (controller.signal.aborted) return;
 
-                const allSlots = allResponse.data;
-                const availableSlots = availableResponse.data;
-
-                setTimeSlots(
-                    normalizeTimeSlots(allSlots, availableSlots)
-                );
+                if (allResponse) allSlots = allResponse.data;
+                updateSlots(allSlots, availableResponse.data);
+                setError(null);
             } catch (err) {
-                if (err.name === "AbortError" ||
-                    err.name === "CanceledError") {
-                    return;
-                }
-
-                setError(err);
-                setTimeSlots([]);
+                if (controller.signal.aborted) return;
+                if (!allSlots) setError(err);
                 console.error("Error fetching time slots:", err);
             } finally {
+                refreshing = false;
                 if (!controller.signal.aborted) {
                     setLoading(false);
                 }
@@ -131,8 +130,15 @@ export const useTimeSlots = (date, pitch) => {
         };
 
         loadTimeSlots();
-
-        return () => controller.abort();
+        const timer = window.setInterval(loadTimeSlots, 20000);
+        document.addEventListener("visibilitychange", loadTimeSlots);
+        window.addEventListener("focus", loadTimeSlots);
+        return () => {
+            controller.abort();
+            window.clearInterval(timer);
+            document.removeEventListener("visibilitychange", loadTimeSlots);
+            window.removeEventListener("focus", loadTimeSlots);
+        };
     }, [date, pitch]);
 
     return { timeSlots, loading, error };

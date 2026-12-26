@@ -9,6 +9,7 @@ import Payment, { PAYMENT_METHODS } from "../../models/payment.model.js";
 import { paymentStatusOf } from "../../services/payments.service.js";
 import { cancelBooking } from "../../services/bookings.service.js";
 import { runInTransaction, withSession } from "../../utils/db.js";
+import { timeToMinutes } from "../../utils/dates.js";
 import mongoose from "mongoose";
 
 // ---------------------------------------------------------------------------
@@ -478,16 +479,27 @@ export const createAdminBooking = async (req, res) => {
         }
 
         // 3. Normalize & validate time slots
-        const rawSlots = Array.isArray(time_slots) ? time_slots : [time_slots];
-        const slotIds = rawSlots.filter((id) => id && mongoose.Types.ObjectId.isValid(id));
-        if (slotIds.length === 0) {
-            return res.status(400).json({ message: "At least one valid time slot is required." });
+        const requested = Array.isArray(time_slots) ? time_slots : [time_slots];
+        if (!requested.length || !requested.every(id => mongoose.isObjectIdOrHexString(id))) {
+            return res.status(400).json({ message: "Select valid time slots." });
         }
 
-        const slots = await TimeSlot.find({ _id: { $in: slotIds } });
-        if (slots.length !== slotIds.length) {
-            return res.status(400).json({ message: "One or more selected time slots do not exist." });
+        const slots = await TimeSlot.find({ _id: { $in: requested } }).sort({ start_time: 1 }).lean();
+        if (slots.length !== requested.length) {
+            return res.status(400).json({ message: "One or more selected time slots are missing or duplicated." });
         }
+        // Enforce elapsed time using the venue's actual slot boundaries, including midnight.
+        const firstStart = timeToMinutes(slots[0].start_time);
+        let nextStart = firstStart;
+        for (const slot of slots) {
+            const start = timeToMinutes(slot.start_time);
+            const end = timeToMinutes(slot.end_time, true);
+            if (start === null || end === null || start !== nextStart || end <= start || end > 1440 || end - firstStart > 360) {
+                return res.status(400).json({ message: "Choose consecutive slots lasting up to 6 hours on the same day." });
+            }
+            nextStart = end;
+        }
+        const slotIds = slots.map(slot => slot._id);
 
         // 4. Validate & parse date
         const parsedDay = parseDayFilter(date);
@@ -531,7 +543,7 @@ export const createAdminBooking = async (req, res) => {
         }
 
         // 7. Calculate amounts
-        const totalPayable = slots.reduce((acc, s) => acc + (s.price || 0), 0);
+        const totalPayable = Math.round(slots.reduce((acc, s) => acc + (s.price || 0), 0) * 100) / 100;
         const resolvedPaid =
             typeof amount_paid === "number"
                 ? Math.round(amount_paid * 100) / 100

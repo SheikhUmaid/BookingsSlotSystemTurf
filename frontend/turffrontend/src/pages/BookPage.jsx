@@ -139,6 +139,13 @@ export default function BookPage() {
         }));
     };
 
+    function getHeldSlotIds() {
+        const hold = pending.current;
+        if (hold?.pitch !== activePitch || hold?.date?.slice(0, 10) !== date ||
+            Date.parse(hold.expires_at) <= Date.now()) return [];
+        return hold.time_slots;
+    }
+
     async function onProceed(paymentType) {
         if (isProcessing || couponLoading) return;
         if (unavailableReason) {
@@ -276,7 +283,8 @@ export default function BookPage() {
             <DateSelector onDateChange={handleDateChange} />
             <div ref={timeSlotRef}>
 
-                <TimeSlotSelection key={date + activePitch} date={date} pitch={activePitch} onSlotChange={handleTimeSlotChange} />
+                <TimeSlotSelection key={date + activePitch} date={date} pitch={activePitch}
+                    onSlotChange={handleTimeSlotChange} getHeldSlotIds={getHeldSlotIds} />
             </div>
 
             <CheckoutBar

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AlertTriangle, CalendarDays, Clock, LandPlot, Loader2 } from "lucide-react";
+import { AlertTriangle, CalendarDays, Clock, LandPlot, Loader2, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -13,6 +13,7 @@ import { adminFetch } from "@/lib/api";
 import { useSubscription } from "@/lib/useSubscription";
 import { METHOD_LABELS, MANUAL_METHODS } from "@/lib/business";
 import { usePitches } from "@/lib/usePitches";
+import { consecutiveSlots, durationLabel, slotMinutes } from "@/lib/booking-duration";
 
 interface ApiSlotItem {
   _id: string;
@@ -46,11 +47,12 @@ export function BookingModal() {
 
   const [date, setDate] = useState("");
   const [slotId, setSlotId] = useState("");
+  const [slotCount, setSlotCount] = useState(1);
   const [pitchId, setPitchId] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [errors, setErrors] = useState<{ name?: string; phone?: string; slot?: string; pitch?: string }>({});
+  const [errors, setErrors] = useState<{ name?: string; phone?: string; slot?: string; pitch?: string; advance?: string }>({});
   const [conflict, setConflict] = useState<string | null>(null);
   const [prefilled, setPrefilled] = useState(false);
   // Money taken at the counter right now
@@ -63,6 +65,7 @@ export function BookingModal() {
     if (draft) {
       setDate(draft.date ?? fmtDate(new Date()));
       setSlotId(draft.slotId ?? "");
+      setSlotCount(1);
       setPitchId(draft.pitchId ?? "");
       setPrefilled(!!draft.slotId && !!draft.pitchId);
       setName("");
@@ -98,6 +101,19 @@ export function BookingModal() {
   const slots = availabilityData?.slots ?? [];
   const slot = slots.find((s) => s._id === slotId || s.id === slotId);
   const availableSlots = slots.filter((s) => !s.is_booked);
+  const consecutive = consecutiveSlots(slots, slot);
+  const selected = consecutive.slice(0, slotCount);
+  const validRange = selected.length === slotCount;
+  const duration = selected.reduce((sum, s) => sum + slotMinutes(s), 0);
+  const total = Math.round(selected.reduce((sum, s) => sum + s.price, 0) * 100) / 100;
+  const timeRange = validRange ? `${to12(slot?.start_time)} – ${to12(selected.at(-1)?.end_time)}` : "";
+
+  function changeStart(id: string) {
+    setSlotId(id);
+    setSlotCount(1);
+    setConflict(null);
+    setErrors({});
+  }
 
   const dateLabel = date
     ? new Date(date + "T00:00:00").toLocaleDateString("en-IN", {
@@ -130,9 +146,10 @@ export function BookingModal() {
     }
     if (!pitchId) errs.pitch = "Choose a pitch";
     if (!slotId) errs.slot = "Choose a time slot";
+    else if (!validRange) errs.slot = "Choose an available time range of up to 6 hours.";
     const partialPaid = Number(partialAmount);
-    if (payNow === "partial" && (!Number.isFinite(partialPaid) || partialPaid <= 0 || (slot && partialPaid >= slot.price))) {
-      errs.slot = `Advance must be between ₹1 and ₹${slot ? slot.price - 1 : "price"}`;
+    if (payNow === "partial" && (!Number.isFinite(partialPaid) || partialPaid < 1 || partialPaid >= total)) {
+      errs.advance = "Enter an advance of at least ₹1 and less than the booking price.";
     }
     setErrors(errs);
     if (Object.keys(errs).length) return;
@@ -152,16 +169,16 @@ export function BookingModal() {
           customer_phone: cleanPhone,
           pitch: pitchId,
           date,
-          time_slots: [slotId],
+          time_slots: selected.map((s) => s._id),
           status: payNow === "full" ? "paid" : payNow === "partial" ? "partial" : "pending",
           payment_type: payNow === "partial" ? "partial" : "full",
-          amount_paid: payNow === "full" ? slot?.price ?? 0 : payNow === "partial" ? Number(partialAmount) : 0,
+          amount_paid: payNow === "full" ? total : payNow === "partial" ? partialPaid : 0,
           payment_method: method,
         }),
       });
 
       toast.success(`Booking ${res.booking.booking_ref} confirmed`, {
-        description: `${name.trim()} · ${pitch?.name ?? "Pitch"} · ${to12(slot?.start_time)} on ${dateLabel}`,
+        description: `${name.trim()} · ${pitch?.name ?? "Pitch"} · ${timeRange} on ${dateLabel}`,
       });
 
       // Invalidate query caches so Calendar & Bookings refresh immediately
@@ -176,6 +193,8 @@ export function BookingModal() {
       setConflict(err.message || "Failed to create booking");
       setPrefilled(false);
       setSlotId("");
+      setSlotCount(1);
+      queryClient.invalidateQueries({ queryKey: ["admin-time-slots-availability", date, pitchId] });
     } finally {
       setSubmitting(false);
     }
@@ -183,7 +202,7 @@ export function BookingModal() {
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && closeBooking()}>
-      <DialogContent className="gap-0 p-0 sm:max-w-[440px]">
+      <DialogContent className="max-h-[92dvh] gap-0 overflow-y-auto p-0 sm:max-w-[440px]">
         <DialogHeader className="border-b px-5 py-4">
           <DialogTitle className="text-[16px]">Book Time Slot</DialogTitle>
           <DialogDescription className="text-[12.5px]">
@@ -201,11 +220,10 @@ export function BookingModal() {
             <div className="rounded-md border border-primary/20 bg-primary-soft p-3">
               <div className="grid grid-cols-2 gap-y-2 text-[13px]">
                 <Row icon={CalendarDays} text={dateLabel} />
-                <Row icon={Clock} text={`${to12(slot.start_time)} – ${to12(slot.end_time)}`} />
+                <Row icon={Clock} text={timeRange || "Unavailable"} />
                 <span className="col-span-2">
                   <Row icon={LandPlot} text={pitch ? `${pitch.name} · ${pitch.size}` : "—"} />
                 </span>
-                <span className="col-span-2 text-[12px] text-muted-foreground">{slot.category}</span>
               </div>
               <button
                 type="button"
@@ -223,7 +241,7 @@ export function BookingModal() {
                   value={pitchId}
                   onChange={(e) => {
                     setPitchId(e.target.value);
-                    setSlotId("");
+                    changeStart("");
                   }}
                   className={selectCls + " h-9 w-full"}
                   aria-invalid={!!errors.pitch}
@@ -251,16 +269,17 @@ export function BookingModal() {
                   value={date}
                   onChange={(e) => {
                     setDate(e.target.value);
-                    setSlotId("");
+                    changeStart("");
                   }}
                   className="h-9"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-[12.5px]">Available slot</Label>
+                <Label htmlFor="bk-start" className="text-[12.5px]">Starting slot</Label>
                 <select
+                  id="bk-start"
                   value={slotId}
-                  onChange={(e) => setSlotId(e.target.value)}
+                  onChange={(e) => changeStart(e.target.value)}
                   className={selectCls + " h-9 w-full"}
                   aria-invalid={!!errors.slot}
                   disabled={slotsLoading}
@@ -278,10 +297,34 @@ export function BookingModal() {
                     </option>
                   ))}
                 </select>
-                {errors.slot && <p className="text-[12px] text-destructive">{errors.slot}</p>}
               </div>
             </div>
           )}
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="text-[13px] font-medium">Duration</p>
+                <p className="text-xs text-muted-foreground">{!prefilled && timeRange ? timeRange : "Up to 6 hours"}</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button type="button" variant="outline" size="icon" aria-label="Decrease duration"
+                  disabled={submitting || slotCount <= 1} onClick={() => setSlotCount(slotCount - 1)}>
+                  <Minus />
+                </Button>
+                <output className="min-w-16 text-center text-sm font-semibold">
+                  {validRange ? durationLabel(duration) : "—"}
+                </output>
+                <Button type="button" variant="outline" size="icon" aria-label="Increase duration"
+                  disabled={submitting || slotCount >= consecutive.length} onClick={() => setSlotCount(slotCount + 1)}>
+                  <Plus />
+                </Button>
+              </div>
+            </div>
+            {slotId && !slotsLoading && !validRange ? (
+              <p className="text-xs text-destructive">This time range is unavailable. Choose a shorter duration or another start.</p>
+            ) : errors.slot && <p className="text-xs text-destructive">{errors.slot}</p>}
+          </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="bk-name" className="text-[12.5px]">
@@ -324,7 +367,7 @@ export function BookingModal() {
 
           <div className="flex items-center justify-between rounded-md bg-surface px-3 py-2.5">
             <span className="text-[13px] text-muted-foreground">Booking price</span>
-            <span className="text-[17px] font-semibold">{slot ? inr(slot.price) : "—"}</span>
+            <span className="text-[17px] font-semibold">{validRange ? inr(total) : "—"}</span>
           </div>
 
           <div className="space-y-2">
@@ -373,6 +416,7 @@ export function BookingModal() {
                 </select>
               </div>
             )}
+            {payNow === "partial" && errors.advance && <p className="text-xs text-destructive">{errors.advance}</p>}
             {payNow === "none" && (
               <p className="text-[11.5px] text-muted-foreground">
                 Collect later from the booking.
@@ -384,7 +428,7 @@ export function BookingModal() {
             <Button type="button" variant="outline" onClick={closeBooking} disabled={submitting}>
               Cancel
             </Button>
-            <Button type="submit" disabled={submitting || manualBookingLocked}>
+            <Button type="submit" disabled={submitting || manualBookingLocked || !validRange}>
               {submitting ? (
                 <>
                   <Loader2 className="mr-1.5 size-4 animate-spin" />

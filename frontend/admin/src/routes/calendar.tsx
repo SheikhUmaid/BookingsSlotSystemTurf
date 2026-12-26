@@ -12,6 +12,7 @@ import { pageMeta } from "@/lib/meta";
 import { adminFetch } from "@/lib/api";
 import { useSubscription } from "@/lib/useSubscription";
 import { usePitches } from "@/lib/usePitches";
+import { durationLabel, slotMinutes } from "@/lib/booking-duration";
 
 export const Route = createFileRoute("/calendar")({
   head: () => pageMeta("Calendar & Availability", "Pick a date, see open turf slots and book a customer in seconds."),
@@ -288,7 +289,7 @@ function CalendarPage() {
                             ? `${b.customer_name} · ${b.booking_ref}`
                             : s.maintenance
                               ? `Maintenance · ${s.maintenance.title}`
-                              : `${s.category} · 60 min`}
+                              : `${s.category} · ${durationLabel(slotMinutes(s))}`}
                         </div>
                       </div>
                     </div>

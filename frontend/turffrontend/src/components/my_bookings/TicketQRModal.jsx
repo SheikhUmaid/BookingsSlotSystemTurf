@@ -1,6 +1,6 @@
 import QRCode from "qrcode"
 import { useEffect, useState } from "react";
-import { dateFormatter } from "../../services/date.service";
+import { bookingTimes, dateFormatter } from "../../services/date.service";
 export default function TicketQRModal({ onClose, booking }) {
     const [qrCode, setQRCode] = useState(null);
     const id = booking?._id;
@@ -80,7 +80,7 @@ export default function TicketQRModal({ onClose, booking }) {
                     </span>
 
                     <span className="text-sm text-on-surface">
-                        {booking.time_slots[0].start_time}
+                        {bookingTimes(booking.time_slots)}
                     </span>
 
                     <p className="pt-2 text-xs leading-relaxed text-on-surface-variant">

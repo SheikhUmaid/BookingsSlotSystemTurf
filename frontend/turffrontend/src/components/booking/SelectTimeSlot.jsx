@@ -1,12 +1,30 @@
 import { useState } from "react";
+import toast from "react-hot-toast";
 import { useTimeSlots } from "../../hooks/useTimeSlots";
 
 const MAX_SELECTED_SLOTS = 4;
 
-export default function TimeSlotSelection({ date, pitch, onSlotChange }) {
+export default function TimeSlotSelection({ date, pitch, onSlotChange, getHeldSlotIds }) {
     const [selectedSlot, setSelectedSlot] = useState([]);
 
-    const { timeSlots, loading, error } = useTimeSlots(date, pitch);
+    const updateSelection = (slots) => {
+        setSelectedSlot(slots);
+        onSlotChange({
+            time_slots: slots.map(slot => slot.id),
+            price: slots.reduce((sum, slot) => sum + slot.price, 0),
+        });
+    };
+
+    const { timeSlots, loading, error } = useTimeSlots(date, pitch, {
+        getHeldSlotIds,
+        onAvailability(openIds) {
+            const remaining = selectedSlot.filter(slot => openIds.has(slot.id));
+            if (remaining.length !== selectedSlot.length) {
+                updateSelection(remaining);
+                toast.error("Some selected slots are no longer available. Please review your booking.");
+            }
+        },
+    });
 
     const sessions = timeSlots;
 
@@ -38,18 +56,7 @@ export default function TimeSlotSelection({ date, pitch, onSlotChange }) {
             ];
         }
 
-        setSelectedSlot(updatedSlots);
-        // onSlotChange?.(updatedSlots.map((slot) => slot.id));
-
-        const totalPrice = updatedSlots.reduce(
-            (total, slot) => total + slot.price,
-            0
-        );
-
-        onSlotChange?.({
-            time_slots: updatedSlots.map((slot) => slot.id),
-            price: totalPrice,
-        });
+        updateSelection(updatedSlots);
 
     };
 
