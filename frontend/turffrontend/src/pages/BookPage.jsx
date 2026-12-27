@@ -16,31 +16,7 @@ import LoginModal from "../components/shared/LoginModal";
 import toast from "react-hot-toast"
 import { isLoggedIn } from "../services/auth.service";
 import { createBooking, createOrder, verifyCoupon } from "../services/api.service";
-
-const RAZORPAY_CHECKOUT_URL = "https://checkout.razorpay.com/v1/checkout.js";
-
-function loadRazorpayCheckout() {
-    if (window.Razorpay) {
-        return Promise.resolve();
-    }
-
-    return new Promise((resolve, reject) => {
-        const existingScript = document.querySelector(`script[src="${RAZORPAY_CHECKOUT_URL}"]`);
-        const script = existingScript || document.createElement("script");
-
-        script.onload = () => resolve();
-        script.onerror = () => {
-            script.remove();
-            reject(new Error("Unable to load Razorpay Checkout."));
-        };
-
-        if (!existingScript) {
-            script.src = RAZORPAY_CHECKOUT_URL;
-            script.async = true;
-            document.body.appendChild(script);
-        }
-    });
-}
+import { loadRazorpayCheckout } from "../services/razorpay.service";
 
 
 export default function BookPage() {
@@ -128,6 +104,10 @@ export default function BookPage() {
     };
 
     const handleTimeSlotChange = ({ time_slots, price }) => {
+        if (time_slots.length && !unavailableReason) {
+            // Start downloading early. Only surface errors when the customer taps Pay.
+            loadRazorpayCheckout().catch(() => {});
+        }
         setBasePrice(price);
         setPrice(price);
         setAppliedCoupon(null);
@@ -187,7 +167,7 @@ export default function BookPage() {
 
         try {
             setIsProcessing(true);
-            await loadRazorpayCheckout();
+            const Razorpay = await loadRazorpayCheckout();
 
             const payload = { ...jsonData, pitch: activePitch };
             if (!couponsEnabled) delete payload.coupon_code;
@@ -208,7 +188,7 @@ export default function BookPage() {
             if (order.amount !== expected || order.currency !== "INR") {
                 throw new Error("Payment amount changed. Refresh to review the new amount.");
             }
-            const checkout = new window.Razorpay({
+            const checkout = new Razorpay({
                 key: order.key_id,
                 amount: order.amount,
                 currency: order.currency,
